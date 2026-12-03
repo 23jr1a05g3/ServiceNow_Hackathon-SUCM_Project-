@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sys_script">
+    <sys_script action="INSERT_OR_UPDATE">
+        <abort_action>false</abort_action>
+        <access>package_private</access>
+        <action_delete>false</action_delete>
+        <action_insert>true</action_insert>
+        <action_query>false</action_query>
+        <action_update>false</action_update>
+        <active>true</active>
+        <add_message>false</add_message>
+        <advanced>true</advanced>
+        <change_fields>false</change_fields>
+        <client_callable>false</client_callable>
+        <collection>x_snc_smart_urba_0_sensor_event</collection>
+        <condition/>
+        <description/>
+        <execute_function>false</execute_function>
+        <filter_condition/>
+        <is_rest>false</is_rest>
+        <message/>
+        <name>SUCM Historical Sensor Data Capture</name>
+        <order>100</order>
+        <priority>100</priority>
+        <rest_method/>
+        <rest_method_text/>
+        <rest_service/>
+        <rest_service_text/>
+        <rest_variables/>
+        <role_conditions/>
+        <script><![CDATA[
+(function executeRule(current, previous) {
+
+    // Create Historical Sensor Data record
+    var history = new GlideRecord(
+        'x_snc_smart_urba_0_historical_sensor_data'
+    );
+
+    history.initialize();
+
+    // Copy Sensor Event fields
+    var fields = [
+        'sensor_id',
+        'sensor_type',
+        'reading',
+        'unit',
+        'department',
+        'asset',
+        'event_status',
+        'threshold',
+        'comparison',
+        'location',
+        'message',
+        'description'
+    ];
+
+    for (var i = 0; i < fields.length; i++) {
+
+        var field = fields[i];
+
+        if (current.isValidField(field) &&
+            history.isValidField(field)) {
+
+            history.setValue(
+                field,
+                current.getValue(field)
+            );
+        }
+    }
+
+    // Recorded At
+    if (history.isValidField('recorded_at')) {
+
+        var received = current.getValue('received_date');
+
+        history.setValue(
+            'recorded_at',
+            received || gs.nowDateTime()
+        );
+    }
+
+    // Recorded By
+    if (history.isValidField('recorded_by')) {
+
+        history.setValue(
+            'recorded_by',
+            gs.getUserID()
+        );
+    }
+
+    // Insert historical record
+    var historyID = history.insert();
+
+    gs.info(
+        'SUCM Historical Sensor Data created: ' + historyID
+    );
+
+})(current, previous);
+]]></script>
+        <sys_class_name>sys_script</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-02 06:13:57</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>31806e9318f013107f4402bc0d722a7f</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>SUCM Historical Sensor Data Capture</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_update_name>sys_script_31806e9318f013107f4402bc0d722a7f</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-02 06:13:57</sys_updated_on>
+        <template/>
+        <when>after</when>
+    </sys_script>
+    <sys_translated_text action="delete_multiple" query="documentkey=31806e9318f013107f4402bc0d722a7f"/>
+</record_update>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element attributes="enforce_dot_walk_cross_scope_access=true" db_object_id="6ccc66c7413453107f441be86b677572" label="Asset Dependency" max_length="40" name="x_snc_smart_urba_0_asset_dependency" type="collection">
+        <element label="Parent Asset" max_length="32" name="parent_asset" reference="x_snc_smart_urba_0_infrastructure_asset" type="reference"/>
+        <element choice="1" label="Relationship Type" max_length="40" name="relationship_type" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Suppliers Water To" sequence="4" value="suppliers_water_to"/>
+                <element inactive_on_update="false" label="Supplier Power To" sequence="1" value="supplier_power_to"/>
+                <element inactive_on_update="false" label="Depends on" sequence="0" value="depends_on"/>
+                <element inactive_on_update="false" label="Connected To" sequence="2" value="connected_to"/>
+                <element inactive_on_update="false" label="Feeds" sequence="3" value="feeds"/>
+            </choice>
+        </element>
+        <element label="Description" max_length="40" name="description" type="string"/>
+        <element choice="1" label="Dependency Status" max_length="40" name="dependency_status" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Active" sequence="0" value="active"/>
+                <element inactive_on_update="false" label="Inactive" sequence="1" value="inactive"/>
+            </choice>
+        </element>
+        <element label="Dependent Asset" max_length="32" name="dependent_asset" reference="x_snc_smart_urba_0_infrastructure_asset" type="reference"/>
+        <element label="Dependency ID" max_length="40" name="dependency_id" type="string"/>
+        <index name="index">
+            <element name="dependent_asset"/>
+        </index>
+        <index name="index2">
+            <element name="parent_asset"/>
+        </index>
+    </element>
+</database>

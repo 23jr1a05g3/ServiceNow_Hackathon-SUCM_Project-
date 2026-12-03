@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_embedded_help_role">
+    <sys_embedded_help_role action="INSERT_OR_UPDATE">
+        <order>1000</order>
+        <role display_value="x_snc_smart_urba_0.dispatcher" name="x_snc_smart_urba_0.dispatcher">24dd1b8741b853107f441be86b6775f8</role>
+        <sys_class_name>sys_embedded_help_role</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 16:02:35</sys_created_on>
+        <sys_id>011e9b8741b853107f441be86b677526</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>24dd1b8741b853107f441be86b6775f8</sys_name>
+        <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_update_name>sys_embedded_help_role_011e9b8741b853107f441be86b677526</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 16:02:35</sys_updated_on>
+    </sys_embedded_help_role>
+</record_update>

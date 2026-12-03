@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element attributes="enforce_dot_walk_cross_scope_access=true" db_object_id="5d8b765f18b413107f4402bc0d722abd" label="Predictive Failure Detection" max_length="40" name="x_snc_smart_urba_0_predictive_failure_detection" type="collection">
+        <element label="Failure Reason" max_length="500" name="failure_reason" type="string"/>
+        <element label="Current Reading" max_length="38" name="current_reading" type="decimal"/>
+        <element label="Asset" max_length="32" name="asset" reference="x_snc_smart_urba_0_city_asset" type="reference"/>
+        <element label="Analysis Result" max_length="500" name="analysis_result" type="string"/>
+        <element label="Failure Probability" max_length="38" name="failure_probability" type="decimal"/>
+        <element label="Description" max_length="500" name="description" type="string"/>
+        <element label="Recommended Action" max_length="500" name="recommended_action" type="string"/>
+        <element label="Predicted Failure Date" max_length="38" name="predicted_failure_date" type="glide_date_time"/>
+        <element label="Threshold" max_length="38" name="threshold" type="decimal"/>
+        <element label="Sensor ID" max_length="40" name="sensor_id" type="string"/>
+        <element label="Prediction Date" max_length="40" name="prediction_date" type="glide_date_time"/>
+        <element label="Confidence Score" max_length="38" name="confidence_score" type="decimal"/>
+        <element choice="1" label="Risk Level" max_length="40" name="risk_level" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Low" sequence="0" value="low"/>
+                <element inactive_on_update="false" label="Medium" sequence="1" value="medium"/>
+                <element inactive_on_update="false" label="Critical" sequence="3" value="critical"/>
+                <element inactive_on_update="false" label="High" sequence="2" value="high"/>
+            </choice>
+        </element>
+        <element choice="1" label="Prediction Status" max_length="40" name="prediction_status" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Resolved" sequence="3" value="resolved"/>
+                <element inactive_on_update="false" label="Predicted" sequence="0" value="predicted"/>
+                <element inactive_on_update="false" label="Monitoring" sequence="1" value="monitoring"/>
+                <element inactive_on_update="false" label="Failure Detected" sequence="2" value="failure_detected"/>
+            </choice>
+        </element>
+        <element label="Department" max_length="32" name="department" reference="x_snc_smart_urba_0_department" type="reference"/>
+        <element label="Sensor Type" max_length="40" name="sensor_type" type="string"/>
+        <index name="index">
+            <element name="asset"/>
+        </index>
+        <index name="index2">
+            <element name="department"/>
+        </index>
+    </element>
+</database>

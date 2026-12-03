@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sys_script">
+    <sys_script action="INSERT_OR_UPDATE">
+        <abort_action>false</abort_action>
+        <access>package_private</access>
+        <action_delete>false</action_delete>
+        <action_insert>true</action_insert>
+        <action_query>false</action_query>
+        <action_update>false</action_update>
+        <active>true</active>
+        <add_message>false</add_message>
+        <advanced>true</advanced>
+        <change_fields>false</change_fields>
+        <client_callable>false</client_callable>
+        <collection>x_snc_smart_urba_0_historical_sensor_data</collection>
+        <condition/>
+        <description/>
+        <execute_function>false</execute_function>
+        <filter_condition/>
+        <is_rest>false</is_rest>
+        <message/>
+        <name>SUCM Predictive Failure Detection</name>
+        <order>200</order>
+        <priority>100</priority>
+        <rest_method/>
+        <rest_method_text/>
+        <rest_service/>
+        <rest_service_text/>
+        <rest_variables/>
+        <role_conditions/>
+        <script><![CDATA[
+(function executeRule(current, previous) {
+
+    var reading = parseFloat(current.getValue('reading'));
+    var threshold = parseFloat(current.getValue('threshold'));
+
+    if (isNaN(reading) || isNaN(threshold) || threshold <= 0) {
+        gs.warn('SUCM Prediction: Invalid reading or threshold');
+        return;
+    }
+
+    var probability = 0;
+    var risk = 'low';
+    var reason = 'Reading is within safe range';
+    var action = 'Continue routine sensor monitoring';
+
+    var ratio = reading / threshold;
+
+    if (ratio <= 0.5) {
+        probability = 90;
+        risk = 'critical';
+        reason = 'Reading is far below threshold';
+        action = 'Immediate inspection required';
+    } else if (ratio < 1) {
+        probability = 75;
+        risk = 'high';
+        reason = 'Reading is below configured threshold';
+        action = 'Schedule maintenance inspection';
+    } else if (ratio >= 1.5) {
+        probability = 90;
+        risk = 'critical';
+        reason = 'Reading is far above threshold';
+        action = 'Immediate technical inspection required';
+    } else if (ratio > 1) {
+        probability = 75;
+        risk = 'high';
+        reason = 'Reading is above configured threshold';
+        action = 'Inspect sensor and connected asset';
+    } else {
+        probability = 20;
+        risk = 'low';
+    }
+
+    // Calculate predicted failure date
+    var days = 30;
+
+    if (risk == 'critical') {
+        days = 1;
+    } else if (risk == 'high') {
+        days = 3;
+    }
+
+    var predictedDate = new GlideDateTime();
+    predictedDate.addDaysLocalTime(days);
+
+    var prediction = new GlideRecord(
+        'x_snc_smart_urba_0_predictive_failure_detection'
+    );
+
+    prediction.initialize();
+
+    prediction.setValue('sensor_id', current.getValue('sensor_id'));
+    prediction.setValue('sensor_type', current.getValue('sensor_type'));
+    prediction.setValue('asset', current.getValue('asset'));
+    prediction.setValue('department', current.getValue('department'));
+    prediction.setValue('current_reading', reading);
+    prediction.setValue('threshold', threshold);
+    prediction.setValue('failure_probability', probability);
+    prediction.setValue('risk_level', risk);
+    prediction.setValue('failure_reason', reason);
+    prediction.setValue('prediction_status', 'predicted');
+    prediction.setValue('prediction_date', new GlideDateTime());
+    prediction.setValue('predicted_failure_date', predictedDate);
+    prediction.setValue('confidence_score', probability);
+    prediction.setValue('recommended_action', action);
+
+    prediction.setValue('analysis_result',
+        'Rule-based failure risk estimate: ' + probability + '%');
+
+    prediction.setValue('description',
+        'Automatically generated from Historical Sensor Data');
+
+    prediction.insert();
+
+    gs.info('SUCM Predictive Failure Detection record created');
+
+})(current, previous);
+]]></script>
+        <sys_class_name>sys_script</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-02 08:26:18</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>45cefed318f413107f4402bc0d722aa6</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name>SUCM Predictive Failure Detection</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_update_name>sys_script_45cefed318f413107f4402bc0d722aa6</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-02 09:49:52</sys_updated_on>
+        <template/>
+        <when>after</when>
+    </sys_script>
+    <sys_translated_text action="delete_multiple" query="documentkey=45cefed318f413107f4402bc0d722aa6"/>
+</record_update>

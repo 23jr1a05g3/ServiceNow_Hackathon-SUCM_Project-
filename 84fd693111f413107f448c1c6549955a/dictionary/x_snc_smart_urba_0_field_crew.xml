@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element attributes="enforce_dot_walk_cross_scope_access=true" db_object_id="35291b0f417853107f441be86b6775b7" label="Field Crew" max_length="40" name="x_snc_smart_urba_0_field_crew" type="collection">
+        <element label="Worker ID" max_length="40" name="worker_id" type="string"/>
+        <element label="Location" max_length="40" name="location" type="string"/>
+        <element choice="1" label="Skill" max_length="40" name="skill" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Plumbing" sequence="1" value="plumbing"/>
+                <element inactive_on_update="false" label="Pipeline Maintenance" sequence="4" value="pipeline_maintenance"/>
+                <element inactive_on_update="false" label="Electrical" sequence="0" value="electrical"/>
+                <element inactive_on_update="false" label="Pump Maintenance" sequence="3" value="pump_maintenance"/>
+                <element inactive_on_update="false" label="Road Repair" sequence="2" value="road_repair"/>
+            </choice>
+        </element>
+        <element choice="1" label="Crew Status" max_length="255" name="crew_status" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Inactive" sequence="1" value="inactive"/>
+                <element inactive_on_update="false" label="Active" sequence="0" value="active"/>
+            </choice>
+        </element>
+        <element choice="1" label="Availability" max_length="40" name="availability" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="On Leave" sequence="2" value="on_leave"/>
+                <element inactive_on_update="false" label="Busy" sequence="1" value="busy"/>
+                <element inactive_on_update="false" label="Available" sequence="0" value="available"/>
+            </choice>
+        </element>
+        <element label="Worker Name" max_length="32" name="worker_name" reference="sys_user" type="reference"/>
+        <element choice="1" label="Shift" max_length="40" name="shift" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Night" sequence="2" value="night"/>
+                <element inactive_on_update="false" label="Morning" sequence="0" value="morning"/>
+                <element inactive_on_update="false" label="Afternoon" sequence="1" value="afternoon"/>
+            </choice>
+        </element>
+        <element label="Contact Number" max_length="40" name="contact_number" type="string"/>
+        <index name="index">
+            <element name="worker_name"/>
+        </index>
+    </element>
+</database>

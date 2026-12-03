@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element attributes="enforce_dot_walk_cross_scope_access=true" db_object_id="173fd24f41b053107f441be86b6775e2" label="Asset Lifecycle" max_length="40" name="x_snc_smart_urba_0_asset_lifecycle" type="collection">
+        <element label="Lifecycle ID" max_length="40" name="lifecycle_id" type="string"/>
+        <element label="Maintenance cost" max_length="38" name="maintenance_cost" type="decimal"/>
+        <element label="Retirement Date" max_length="40" name="retirement_date" type="glide_date"/>
+        <element label="Infrastructure Asset" max_length="32" name="infrastructure_asset" reference="x_snc_smart_urba_0_infrastructure_asset" type="reference"/>
+        <element choice="1" label="Lifecycle Stage" max_length="40" name="lifecycle_stage" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Active" sequence="1" value="active"/>
+                <element inactive_on_update="false" label="Under Maintenance" sequence="2" value="under_maintenance"/>
+                <element inactive_on_update="false" label="Under Repair" sequence="3" value="under_repair"/>
+                <element inactive_on_update="false" label="Installed" sequence="0" value="installed"/>
+                <element inactive_on_update="false" label="Retired" sequence="4" value="retired"/>
+            </choice>
+        </element>
+        <element label="Remarks" max_length="40" name="remarks" type="string"/>
+        <element label="Installation Date" max_length="40" name="installation_date" type="glide_date"/>
+        <element label="Rapair Date" max_length="40" name="rapair_date" type="glide_date"/>
+        <element label="Maintenance Date" max_length="40" name="maintenance_date" type="glide_date"/>
+        <index name="index">
+            <element name="infrastructure_asset"/>
+        </index>
+    </element>
+</database>

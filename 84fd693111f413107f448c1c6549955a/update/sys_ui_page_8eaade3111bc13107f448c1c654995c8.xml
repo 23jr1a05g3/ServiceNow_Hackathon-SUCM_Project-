@@ -1,0 +1,832 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ui_page">
+    <sys_ui_page action="INSERT_OR_UPDATE">
+        <category>general</category>
+        <client_script/>
+        <description>Field Worker Management System</description>
+        <direct>false</direct>
+        <endpoint>x_snc_smart_urba_0_Field Worker Management.do</endpoint>
+        <html><![CDATA[
+<j:jelly trim="false" xmlns:j="jelly:core" xmlns:g="glide">
+<html>
+<head>
+<title>SUCM - Field Worker Management</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #f3f6fa;
+    font-family: Arial, sans-serif;
+    color: #26364a;
+}
+
+/* SIDEBAR */
+.app {
+    min-height: 100vh;
+}
+
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 300px;
+    height: 100vh;
+    background: linear-gradient(180deg, #071B35, #102F52);
+    padding: 30px 20px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    box-shadow: 5px 0 20px rgba(0,0,0,.25);
+    z-index: 10000;
+}
+
+.sidebar-title {
+    color: #42d6bd;
+    font-size: 21px;
+    font-weight: bold;
+    margin: 0 10px 30px;
+}
+
+.sidebar-title span {
+    color: white;
+}
+
+.sidebar-heading {
+    font-size: 11px;
+    color: #8faec5;
+    margin: 5px 12px 17px;
+    letter-spacing: 1.5px;
+}
+
+.sidebar-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    color: #d9e6ef;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 9px;
+    transition: all .2s ease;
+}
+
+.sidebar-link span {
+    width: 22px;
+    text-align: center;
+    font-size: 19px;
+}
+
+.sidebar-link:hover,
+.sidebar-link.active {
+    background: #087E8B;
+    color: white;
+}
+
+/* MAIN CONTENT */
+.main-content {
+    margin-left: 300px;
+    width: calc(100% - 300px);
+    min-height: 100vh;
+}
+
+/* HEADER */
+.topbar {
+    background: #102b46;
+    color: white;
+    padding: 19px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.topbar h2 {
+    margin: 0;
+    font-size: 21px;
+}
+
+.topbar span {
+    font-size: 12px;
+    color: #c8d7e5;
+}
+
+/* CONTAINER */
+.container {
+    padding: 25px;
+}
+
+.heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.heading h2 {
+    margin: 0;
+    font-size: 23px;
+}
+
+.heading p {
+    color: #778598;
+    margin: 7px 0;
+}
+
+/* BUTTONS */
+.btn {
+    background: #087e8b;
+    color: white;
+    border: 0;
+    padding: 11px 17px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.secondary {
+    background: #e9eef4;
+    color: #334155;
+}
+
+/* SUMMARY CARDS */
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.card,
+.panel {
+    background: white;
+    border: 1px solid #e5eaf0;
+    border-radius: 10px;
+    padding: 19px;
+}
+
+.card small {
+    color: #758397;
+}
+
+.card h2 {
+    margin: 12px 0 4px;
+    font-size: 27px;
+}
+
+/* PANELS */
+.panel {
+    margin-bottom: 20px;
+}
+
+.panel h3 {
+    margin: 0 0 18px;
+    font-size: 17px;
+}
+
+/* FORM */
+.formgrid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+}
+
+label {
+    display: block;
+    font-size: 12px;
+    color: #64748b;
+    margin-bottom: 7px;
+}
+
+input,
+select {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #dce3eb;
+    border-radius: 6px;
+    background: white;
+}
+
+.form-actions {
+    margin-top: 16px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+/* FILTERS */
+.filters {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.filters input,
+.filters select {
+    max-width: 250px;
+}
+
+/* TABLE */
+.table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 750px;
+}
+
+th {
+    text-align: left;
+    background: #f7f9fc;
+    color: #64748b;
+    font-size: 12px;
+    padding: 13px;
+}
+
+td {
+    padding: 14px 13px;
+    border-bottom: 1px solid #edf0f4;
+    font-size: 13px;
+}
+
+.pill {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    background: #e8f5ef;
+    color: #168052;
+}
+
+.warning {
+    background: #fff4df;
+    color: #a66a00;
+}
+
+.danger {
+    background: #fdeaea;
+    color: #c03939;
+}
+
+.muted {
+    color: #7b8796;
+}
+
+/* RESPONSIVE */
+@media(max-width:850px) {
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .formgrid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width:800px) {
+    .sidebar {
+        width: 220px;
+    }
+
+    .main-content {
+        margin-left: 220px;
+        width: calc(100% - 220px);
+    }
+}
+
+@media(max-width:650px) {
+    .sidebar {
+        display: none;
+    }
+
+    .main-content {
+        margin-left: 0;
+        width: 100%;
+    }
+}
+
+@media(max-width:550px) {
+    .container {
+        padding: 14px;
+    }
+
+    .stats,
+    .formgrid {
+        grid-template-columns: 1fr;
+    }
+
+    .filters {
+        flex-direction: column;
+    }
+
+    .filters input,
+    .filters select {
+        max-width: 100%;
+    }
+
+    .heading {
+        align-items: flex-start;
+        gap: 12px;
+        flex-direction: column;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="sidebar-title">
+            SUCM <span>| ADMIN</span>
+        </div>
+
+        <div class="sidebar-heading">MAIN MENU</div>
+
+        <nav class="sidebar-menu">
+
+            <a href="/x_snc_smart_urba_0_City Command Centre.do" class="sidebar-link">
+                <span>⌂</span> City Command Centre
+            </a>
+
+            <a href="/x_snc_smart_urba_0_Complaints.do" class="sidebar-link">
+                <span>▤</span> Complaints
+            </a>
+
+            <a href="/x_snc_smart_urba_0_Work Orders.do" class="sidebar-link">
+                <span>⚙</span> Work Orders
+            </a>
+
+            <a href="/x_snc_smart_urba_0_City Asset Management.do" class="sidebar-link">
+                <span>▣</span> City Assets
+            </a>
+
+            <a href="/x_snc_smart_urba_0_Field Worker Management.do" class="sidebar-link active">
+                <span>♙</span> Field Workers
+            </a>
+
+            <a href="/x_snc_smart_urba_0_Sensor Monitoring.do" class="sidebar-link">
+                <span>◉</span> Sensor Monitoring
+            </a>
+
+        </nav>
+
+        <div class="sidebar-heading" style="margin-top:30px;">
+            MANAGEMENT
+        </div>
+
+        <nav class="sidebar-menu">
+
+            <a href="/x_snc_smart_urba_0_Departments.do" class="sidebar-link">
+                <span>▥</span> Departments
+            </a>
+
+            <a href="/x_snc_smart_urba_0_City Analytics.do" class="sidebar-link">
+                <span>▦</span> Analytics
+            </a>
+
+            <a href="/x_snc_smart_urba_0_Reports.do" class="sidebar-link">
+                <span>▧</span> Reports
+            </a>
+
+        </nav>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+
+        <!-- TOP HEADER -->
+        <div class="topbar">
+            <div>
+                <h2>SUCM | Field Worker Management</h2>
+                <span>Smart Urban Corporation Management</span>
+            </div>
+
+            <span>Municipal Administration</span>
+        </div>
+
+        <div class="container">
+
+            <!-- PAGE HEADING -->
+            <div class="heading">
+
+                <div>
+                    <h2>Field Workforce</h2>
+                    <p>Register and monitor municipal field personnel</p>
+                </div>
+
+                <button class="btn"
+                    onclick="document.getElementById('workerFormPanel').scrollIntoView({behavior:'smooth'})">
+                    + Add Worker
+                </button>
+
+            </div>
+
+            <!-- SUMMARY CARDS -->
+            <div class="stats">
+
+                <div class="card">
+                    <small>Total Workers</small>
+                    <h2 id="totalCount">6</h2>
+                    <small>Registered personnel</small>
+                </div>
+
+                <div class="card">
+                    <small>Available</small>
+                    <h2 id="availableCount">3</h2>
+                    <small>Ready for assignment</small>
+                </div>
+
+                <div class="card">
+                    <small>Assigned</small>
+                    <h2 id="assignedCount">2</h2>
+                    <small>Currently on tasks</small>
+                </div>
+
+                <div class="card">
+                    <small>On Leave</small>
+                    <h2 id="leaveCount">1</h2>
+                    <small>Currently unavailable</small>
+                </div>
+
+            </div>
+
+            <!-- REGISTRATION FORM -->
+            <div class="panel" id="workerFormPanel">
+
+                <h3>Register Field Worker</h3>
+
+                <form id="workerForm" onsubmit="return addWorker(event);">
+
+                    <div class="formgrid">
+
+                        <div>
+                            <label>Worker Name</label>
+                            <input id="workerName" required="required"
+                                   placeholder="Enter full name"/>
+                        </div>
+
+                        <div>
+                            <label>Employee ID</label>
+                            <input id="employeeId" required="required"
+                                   placeholder="e.g. EMP-101"/>
+                        </div>
+
+                        <div>
+                            <label>Phone Number</label>
+                            <input id="phone" required="required"
+                                   placeholder="Enter phone number"/>
+                        </div>
+
+                        <div>
+                            <label>Department</label>
+
+                            <select id="department" required="required">
+                                <option value="">Select department</option>
+                                <option>Water</option>
+                                <option>Power</option>
+                                <option>Roads</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label>Ward Number</label>
+                            <input id="ward" placeholder="e.g. Ward 04"/>
+                        </div>
+
+                        <div>
+                            <label>Availability</label>
+
+                            <select id="availability">
+                                <option>Available</option>
+                                <option>Assigned</option>
+                                <option>On Leave</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label>Skills / Specialization</label>
+                            <input id="skills"
+                                   placeholder="e.g. Electrical repair"/>
+                        </div>
+
+                    </div>
+
+                    <div class="form-actions">
+
+                        <button type="reset" class="btn secondary">
+                            Clear
+                        </button>
+
+                        <button type="submit" class="btn">
+                            Register Worker
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+            <!-- WORKER DIRECTORY -->
+            <div class="panel">
+
+                <h3>Worker Directory</h3>
+
+                <div class="filters">
+
+                    <input id="searchWorker"
+                           placeholder="Search name or employee ID..."
+                           oninput="filterWorkers()"/>
+
+                    <select id="filterDepartment" onchange="filterWorkers()">
+                        <option value="">All Departments</option>
+                        <option>Water</option>
+                        <option>Power</option>
+                        <option>Roads</option>
+                    </select>
+
+                    <select id="filterAvailability" onchange="filterWorkers()">
+                        <option value="">All Availability</option>
+                        <option>Available</option>
+                        <option>Assigned</option>
+                        <option>On Leave</option>
+                    </select>
+
+                </div>
+
+                <div class="table-wrap">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Employee ID</th>
+                                <th>Worker Name</th>
+                                <th>Phone</th>
+                                <th>Department</th>
+                                <th>Ward</th>
+                                <th>Skills</th>
+                                <th>Availability</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="workerTable">
+
+                            <tr>
+                                <td>EMP-101</td>
+                                <td>Ravi Kumar</td>
+                                <td>9876543210</td>
+                                <td>Water</td>
+                                <td>Ward 01</td>
+                                <td>Pipeline Repair</td>
+                                <td><span class="pill">Available</span></td>
+                            </tr>
+
+                            <tr>
+                                <td>EMP-102</td>
+                                <td>Priya Sharma</td>
+                                <td>9876543211</td>
+                                <td>Power</td>
+                                <td>Ward 02</td>
+                                <td>Electrical Repair</td>
+                                <td><span class="pill warning">Assigned</span></td>
+                            </tr>
+
+                            <tr>
+                                <td>EMP-103</td>
+                                <td>Arjun Rao</td>
+                                <td>9876543212</td>
+                                <td>Roads</td>
+                                <td>Ward 03</td>
+                                <td>Road Maintenance</td>
+                                <td><span class="pill">Available</span></td>
+                            </tr>
+
+                            <tr>
+                                <td>EMP-104</td>
+                                <td>Sneha Reddy</td>
+                                <td>9876543213</td>
+                                <td>Water</td>
+                                <td>Ward 04</td>
+                                <td>Drainage Repair</td>
+                                <td><span class="pill danger">On Leave</span></td>
+                            </tr>
+
+                            <tr>
+                                <td>EMP-105</td>
+                                <td>Kiran Das</td>
+                                <td>9876543214</td>
+                                <td>Power</td>
+                                <td>Ward 05</td>
+                                <td>Streetlight Repair</td>
+                                <td><span class="pill warning">Assigned</span></td>
+                            </tr>
+
+                            <tr>
+                                <td>EMP-106</td>
+                                <td>Manoj Kumar</td>
+                                <td>9876543215</td>
+                                <td>Roads</td>
+                                <td>Ward 06</td>
+                                <td>Road Inspection</td>
+                                <td><span class="pill">Available</span></td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <p class="muted" id="resultCount">
+                    Showing 6 workers
+                </p>
+
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<!-- JAVASCRIPT -->
+<script>
+
+var workerCounter = 107;
+
+function addWorker(event) {
+
+    event.preventDefault();
+
+    var employeeId = document.getElementById('employeeId').value.trim();
+    var workerName = document.getElementById('workerName').value.trim();
+    var phone = document.getElementById('phone').value.trim();
+
+    if (!/^[0-9]{10}$/.test(phone)) {
+        alert('Please enter a valid 10-digit phone number.');
+        return false;
+    }
+
+    var rows = document.getElementById('workerTable').rows;
+
+    for (var j = 0; j &lt; rows.length; j++) {
+
+        if (rows[j].cells[0].textContent.trim() === employeeId) {
+            alert('This Employee ID already exists.');
+            return false;
+        }
+    }
+
+    var values = [
+        employeeId,
+        workerName,
+        phone,
+        document.getElementById('department').value,
+        document.getElementById('ward').value,
+        document.getElementById('skills').value
+    ];
+
+    var availability = document.getElementById('availability').value;
+
+    var row = document.getElementById('workerTable').insertRow(-1);
+
+    for (var i = 0; i &lt; values.length; i++) {
+        row.insertCell(-1).textContent = values[i];
+    }
+
+    var cell = row.insertCell(-1);
+
+    var badge = document.createElement('span');
+    badge.className = 'pill';
+
+    if (availability === 'Assigned') {
+        badge.className += ' warning';
+    }
+
+    if (availability === 'On Leave') {
+        badge.className += ' danger';
+    }
+
+    badge.textContent = availability;
+    cell.appendChild(badge);
+
+    workerCounter++;
+
+    updateCounts();
+
+    document.getElementById('workerForm').reset();
+
+    filterWorkers();
+
+    return false;
+}
+
+function updateCounts() {
+
+    var rows = document.getElementById('workerTable').rows;
+
+    var available = 0;
+    var assigned = 0;
+    var leave = 0;
+
+    for (var i = 0; i &lt; rows.length; i++) {
+
+        var status = rows[i].cells[6].textContent.trim();
+
+        if (status === 'Available') {
+            available++;
+        }
+
+        if (status === 'Assigned') {
+            assigned++;
+        }
+
+        if (status === 'On Leave') {
+            leave++;
+        }
+    }
+
+    document.getElementById('totalCount').textContent = rows.length;
+    document.getElementById('availableCount').textContent = available;
+    document.getElementById('assignedCount').textContent = assigned;
+    document.getElementById('leaveCount').textContent = leave;
+}
+
+function filterWorkers() {
+
+    var search = document.getElementById('searchWorker').value.toLowerCase();
+
+    var department = document.getElementById('filterDepartment').value;
+
+    var availability = document.getElementById('filterAvailability').value;
+
+    var rows = document.getElementById('workerTable').rows;
+
+    var visible = 0;
+
+    for (var i = 0; i &lt; rows.length; i++) {
+
+        var row = rows[i];
+
+        var matchesSearch =
+            row.textContent.toLowerCase().indexOf(search) !== -1;
+
+        var matchesDepartment =
+            !department || row.cells[3].textContent === department;
+
+        var matchesAvailability =
+            !availability ||
+            row.cells[6].textContent.trim() === availability;
+
+        var show =
+            matchesSearch &amp;&amp;
+            matchesDepartment &amp;&amp;
+            matchesAvailability;
+
+        row.style.display = show ? '' : 'none';
+
+        if (show) {
+            visible++;
+        }
+    }
+
+    document.getElementById('resultCount').textContent =
+        'Showing ' + visible + ' workers';
+}
+
+</script>
+
+</body>
+</html>
+</j:jelly>
+]]></html>
+        <name>Field Worker Management</name>
+        <processing_script/>
+        <sys_class_name>sys_ui_page</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-27 13:56:33</sys_created_on>
+        <sys_id>8eaade3111bc13107f448c1c654995c8</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name>Field Worker Management</sys_name>
+        <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_update_name>sys_ui_page_8eaade3111bc13107f448c1c654995c8</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-11-28 06:17:54</sys_updated_on>
+    </sys_ui_page>
+</record_update>

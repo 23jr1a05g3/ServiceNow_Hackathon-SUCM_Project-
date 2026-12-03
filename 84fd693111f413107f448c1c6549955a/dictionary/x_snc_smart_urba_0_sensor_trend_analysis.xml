@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element attributes="enforce_dot_walk_cross_scope_access=true" db_object_id="c862f61b187413107f4402bc0d722ab7" label="Sensor Trend Analysis" max_length="40" name="x_snc_smart_urba_0_sensor_trend_analysis" type="collection">
+        <element label="Recorded At" max_length="40" name="recorded_at" type="glide_date_time"/>
+        <element label="Sensor ID" max_length="40" name="sensor_id" type="string"/>
+        <element label="Department" max_length="32" name="department" reference="x_snc_smart_urba_0_department" type="reference"/>
+        <element label="Total Readings" max_length="40" name="total_readings" type="integer"/>
+        <element label="Asset" max_length="32" name="asset" reference="x_snc_smart_urba_0_city_asset" type="reference"/>
+        <element label="Reading" max_length="38" name="reading" type="decimal"/>
+        <element label="Average Reading" max_length="38" name="average_reading" type="decimal"/>
+        <element choice="1" label="Trend" max_length="40" name="trend" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Stable" sequence="2" value="stable"/>
+                <element inactive_on_update="false" label="Increasing" sequence="0" value="increasing"/>
+                <element inactive_on_update="false" label="Decreasing" sequence="1" value="decreasing"/>
+            </choice>
+        </element>
+        <element label="Minimum Reading" max_length="38" name="minimum_reading" type="decimal"/>
+        <element label="Analysis Result" max_length="500" name="analysis_result" type="string"/>
+        <element label="Maximum Reading" max_length="38" name="maximum_reading" type="decimal"/>
+        <element label="Analysis Date" max_length="40" name="analysis_date" type="glide_date_time"/>
+        <element choice="1" label="Risk Level" max_length="40" name="risk_level" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="High" sequence="2" value="high"/>
+                <element inactive_on_update="false" label="Critical" sequence="3" value="critical"/>
+                <element inactive_on_update="false" label="Low" sequence="0" value="low"/>
+                <element inactive_on_update="false" label="Medium" sequence="1" value="medium"/>
+            </choice>
+        </element>
+        <element label="Description" max_length="500" name="description" type="string"/>
+        <element label="Sensor Type" max_length="40" name="sensor_type" type="string"/>
+        <index name="index">
+            <element name="department"/>
+        </index>
+        <index name="index2">
+            <element name="asset"/>
+        </index>
+    </element>
+</database>

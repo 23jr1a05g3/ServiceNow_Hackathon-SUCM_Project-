@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element attributes="enforce_dot_walk_cross_scope_access=true" db_object_id="289b287a51f413107f4413f12ef1acea" label="Infrastructure Asset" max_length="40" name="x_snc_smart_urba_0_infrastructure_asset" type="collection">
+        <element choice="1" label="Asset Category" max_length="40" name="asset_category" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Feeder" sequence="4" value="feeder"/>
+                <element inactive_on_update="false" label="Water Tank" sequence="2" value="water_tank"/>
+                <element inactive_on_update="false" label="Transformer" sequence="3" value="transformer"/>
+                <element inactive_on_update="false" label="Pipeline" sequence="1" value="pipeline"/>
+                <element inactive_on_update="false" label="Pump" sequence="0" value="pump"/>
+                <element inactive_on_update="false" label="Road" sequence="5" value="road"/>
+            </choice>
+        </element>
+        <element label="Description" max_length="40" name="description" type="string"/>
+        <element label="Capacity" max_length="50" name="capacity" type="string"/>
+        <element label="Next Maintenance Date" max_length="40" name="next_maintenance_date" type="glide_date"/>
+        <element label="Ward Number" max_length="40" name="ward_number" type="integer"/>
+        <element label="Model Number" max_length="100" name="model_number" type="string"/>
+        <element label="Longitude" max_length="38" name="longitude" type="decimal"/>
+        <element choice="1" label="Asset Type" max_length="40" name="asset_type" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Power" sequence="8" value="power"/>
+                <element inactive_on_update="false" label="Feeder" sequence="3" value="feeder"/>
+                <element inactive_on_update="false" label="Transformer" sequence="2" value="transformer"/>
+                <element inactive_on_update="false" label="Streetlight" sequence="6" value="streetlight"/>
+                <element inactive_on_update="false" label="Pipeline" sequence="1" value="pipeline"/>
+                <element inactive_on_update="false" label="Drainage" sequence="5" value="drainage"/>
+                <element inactive_on_update="false" label="Water" sequence="7" value="water"/>
+                <element inactive_on_update="false" label="Pump" sequence="0" value="pump"/>
+                <element inactive_on_update="false" label="Road" sequence="4" value="road"/>
+            </choice>
+        </element>
+        <element label="Manufacturer" max_length="100" name="manufacturer" type="string"/>
+        <element choice="1" label="Criticality" max_length="40" name="criticality" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Medium" sequence="1" value="medium"/>
+                <element inactive_on_update="false" label="High" sequence="2" value="high"/>
+                <element inactive_on_update="false" label="Low" sequence="0" value="low"/>
+                <element inactive_on_update="false" label="Critical" sequence="3" value="critical"/>
+            </choice>
+        </element>
+        <element label="Asset ID" max_length="40" name="asset_id" type="string"/>
+        <element label="Asset Location" max_length="255" name="asset_location" type="string"/>
+        <element choice="1" label="Infrastructure Category" max_length="40" name="infrastructure_category" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Roads" sequence="2" value="roads"/>
+                <element inactive_on_update="false" label="Power" sequence="1" value="power"/>
+                <element inactive_on_update="false" label="Water" sequence="0" value="water"/>
+            </choice>
+        </element>
+        <element choice="1" label="Operational Status" max_length="40" name="operational_status" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Operational" sequence="0" value="operational"/>
+                <element inactive_on_update="false" label="Out of Service" sequence="2" value="out_of_service"/>
+                <element inactive_on_update="false" label="Degraded" sequence="1" value="degraded"/>
+            </choice>
+        </element>
+        <element label="Asset Name" max_length="100" name="asset_name" type="string"/>
+        <element label="Asset Description" max_length="1000" name="asset_description" type="string"/>
+        <element label="Latitude" max_length="38" name="latitude" type="decimal"/>
+        <element label="Installation  Date" max_length="40" name="installation_date" type="glide_date"/>
+        <element label="Last Inspection Date" max_length="40" name="last_inspection_date" type="glide_date"/>
+    </element>
+</database>

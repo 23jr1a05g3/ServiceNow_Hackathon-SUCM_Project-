@@ -1,0 +1,730 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ui_page">
+    <sys_ui_page action="INSERT_OR_UPDATE">
+        <category>general</category>
+        <client_script/>
+        <description>Municipal Work Order and Field Operations Management</description>
+        <direct>false</direct>
+        <endpoint>x_snc_smart_urba_0_Work Orders.do</endpoint>
+        <html><![CDATA[
+<j:jelly trim="false" xmlns:j="jelly:core" xmlns:g="glide">
+<html>
+<head>
+<title>SUCM | Work Order Management</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f3f6fa;
+    color: #26394c;
+}
+
+/* COMMON SIDEBAR */
+.app { min-height:100vh; }
+
+.sidebar {
+    position:fixed;
+    top:0;
+    left:0;
+    width:300px;
+    height:100vh;
+    background:linear-gradient(180deg,#071B35,#102F52);
+    padding:30px 20px;
+    overflow-y:auto;
+    overflow-x:hidden;
+    box-shadow:5px 0 20px rgba(0,0,0,.25);
+    z-index:10000;
+}
+
+.sidebar-title {
+    color:#42d6bd;
+    font-size:21px;
+    font-weight:bold;
+    margin:0 10px 30px;
+}
+
+.sidebar-title span { color:white; }
+
+.sidebar-heading {
+    font-size:11px;
+    color:#8faec5;
+    margin:5px 12px 17px;
+    letter-spacing:1.5px;
+}
+
+.sidebar-menu {
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+}
+
+.sidebar-link {
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:14px 16px;
+    color:#d9e6ef;
+    text-decoration:none;
+    font-size:14px;
+    font-weight:600;
+    border-radius:9px;
+    transition:all .2s ease;
+}
+
+.sidebar-link span {
+    width:22px;
+    text-align:center;
+    font-size:19px;
+}
+
+.sidebar-link:hover,
+.sidebar-link.active {
+    background:#087E8B;
+    color:white;
+}
+
+.main-content {
+    margin-left:300px;
+    width:calc(100% - 300px);
+    min-height:100vh;
+}
+
+/* HEADER */
+.header {
+    background: #102c46;
+    color: white;
+    padding: 20px 30px;
+}
+
+.header h2 { font-size: 21px; }
+
+.header p {
+    color: #b9cbd8;
+    font-size: 12px;
+    margin-top: 6px;
+}
+
+.container { padding: 28px; }
+
+.breadcrumb {
+    color: #8293a2;
+    font-size: 12px;
+    margin-bottom: 20px;
+}
+
+.heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 23px;
+}
+
+.heading h1 { font-size: 25px; color: #183b59; }
+
+.heading p {
+    color: #80909e;
+    font-size: 13px;
+    margin-top: 7px;
+}
+
+button {
+    border: none;
+    cursor: pointer;
+    border-radius: 6px;
+    padding: 11px 17px;
+    font-size: 13px;
+}
+
+.primary {
+    background: #168e91;
+    color: white;
+}
+
+.secondary {
+    background: #edf1f5;
+    color: #526579;
+}
+
+/* STATISTICS */
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 17px;
+    margin-bottom: 25px;
+}
+
+.stat {
+    background: white;
+    padding: 20px;
+    border: 1px solid #e6edf2;
+    border-radius: 9px;
+}
+
+.stat p {
+    color: #82909c;
+    font-size: 12px;
+    margin-bottom: 12px;
+}
+
+.stat h2 {
+    color: #1b405e;
+    font-size: 27px;
+}
+
+.stat small {
+    color: #8c9aa5;
+    font-size: 11px;
+}
+
+/* PANELS AND FORM */
+.panel {
+    background: white;
+    border: 1px solid #e6edf2;
+    border-radius: 9px;
+    padding: 22px;
+    margin-bottom: 22px;
+}
+
+.panel h2 {
+    color: #24445f;
+    font-size: 17px;
+    margin-bottom: 18px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+}
+
+.group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.full { grid-column: 1 / -1; }
+
+label {
+    font-size: 12px;
+    font-weight: bold;
+    color: #536a7d;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #dce5ec;
+    border-radius: 6px;
+    font-size: 13px;
+    background: white;
+}
+
+textarea { min-height: 75px; }
+
+input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: #168e91;
+}
+
+.actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+/* TABLE */
+.filters {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.filters input, .filters select { max-width: 240px; }
+
+.table-wrapper { overflow-x: auto; }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 750px;
+}
+
+th {
+    text-align: left;
+    background: #f6f8fa;
+    color: #788a99;
+    padding: 14px 10px;
+    font-size: 11px;
+}
+
+td {
+    padding: 15px 10px;
+    border-bottom: 1px solid #edf1f4;
+    font-size: 12px;
+    color: #506578;
+}
+
+.status {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 15px;
+    font-size: 10px;
+    font-weight: bold;
+}
+
+.new { background: #fff1dc; color: #bd7d26; }
+.assigned { background: #eee8fc; color: #7555ac; }
+.progress-status { background: #e5f2fc; color: #277eb4; }
+.completed { background: #e2f5eb; color: #18845d; }
+
+.message {
+    display: none;
+    padding: 12px;
+    background: #e3f5ec;
+    color: #167653;
+    border-radius: 6px;
+    font-size: 13px;
+    margin-bottom: 16px;
+}
+
+/* RESPONSIVE */
+@media(max-width:850px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media(max-width:800px) {
+    .sidebar { width:220px; }
+
+    .main-content {
+        margin-left:220px;
+        width:calc(100% - 220px);
+    }
+}
+
+@media(max-width:600px) {
+    .container { padding:15px; }
+
+    .form-grid { grid-template-columns:1fr; }
+
+    .full { grid-column:auto; }
+
+    .filters { flex-direction:column; }
+
+    .filters input, .filters select { max-width:100%; }
+
+    .heading {
+        flex-direction:column;
+        align-items:flex-start;
+        gap:15px;
+    }
+}
+
+@media(max-width:650px) {
+    .sidebar { display:none; }
+
+    .main-content {
+        margin-left:0;
+        width:100%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- COMMON SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="sidebar-title">
+            SUCM <span>| ADMIN</span>
+        </div>
+
+        <div class="sidebar-heading">MAIN MENU</div>
+
+        <nav class="sidebar-menu">
+
+            <a href="/x_snc_smart_urba_0_City Command Centre.do"
+               class="sidebar-link">
+                <span>⌂</span> City Command Centre
+            </a>
+
+            <a href="/x_snc_smart_urba_0_Complaints.do"
+               class="sidebar-link">
+                <span>▤</span> Complaints
+            </a>
+
+            <a href="/x_snc_smart_urba_0_Work Orders.do"
+               class="sidebar-link active">
+                <span>⚙</span> Work Orders
+            </a>
+
+            <a href="/x_snc_smart_urba_0_City Asset Management.do"
+               class="sidebar-link">
+                <span>▣</span> City Assets
+            </a>
+
+            <a href="/x_snc_smart_urba_0_Field Worker Management.do"
+               class="sidebar-link">
+                <span>♙</span> Field Workers
+            </a>
+
+            <a href="/x_snc_smart_urba_0_Sensor Monitoring.do"
+               class="sidebar-link">
+                <span>◉</span> Sensor Monitoring
+            </a>
+
+        </nav>
+
+        <div class="sidebar-heading" style="margin-top:30px;">
+            MANAGEMENT
+        </div>
+
+        <nav class="sidebar-menu">
+
+            <a href="/x_snc_smart_urba_0_Departments.do"
+               class="sidebar-link">
+                <span>▥</span> Departments
+            </a>
+
+            <a href="/x_snc_smart_urba_0_City Analytics.do"
+               class="sidebar-link">
+                <span>▦</span> Analytics
+            </a>
+
+            <a href="/x_snc_smart_urba_0_Reports.do"
+               class="sidebar-link">
+                <span>▧</span> Reports
+            </a>
+
+        </nav>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+
+        <div class="header">
+            <h2>SUCM | Smart Urban Corporation Management</h2>
+            <p>Municipal Work Order and Field Operations</p>
+        </div>
+
+        <div class="container">
+
+            <div class="breadcrumb">
+                City Command Centre / Work Order Management
+            </div>
+
+            <div class="heading">
+                <div>
+                    <h1>Work Order Management</h1>
+                    <p>Manage repair activities, assignments and municipal maintenance.</p>
+                </div>
+
+                <button class="primary"
+                    onclick="document.getElementById('workForm').scrollIntoView({behavior:'smooth'});">
+                    + Create Work Order
+                </button>
+            </div>
+
+            <div class="stats">
+
+                <div class="stat">
+                    <p>Total Work Orders</p>
+                    <h2 id="total">126</h2>
+                    <small>All work orders</small>
+                </div>
+
+                <div class="stat">
+                    <p>New</p>
+                    <h2 id="newCount">18</h2>
+                    <small>Awaiting assignment</small>
+                </div>
+
+                <div class="stat">
+                    <p>In Progress</p>
+                    <h2 id="progressCount">37</h2>
+                    <small>Repair activities ongoing</small>
+                </div>
+
+                <div class="stat">
+                    <p>Completed</p>
+                    <h2 id="completedCount">71</h2>
+                    <small>Successfully completed</small>
+                </div>
+
+            </div>
+
+            <div class="panel" id="workForm">
+
+                <h2>Create New Work Order</h2>
+
+                <div class="message" id="successMessage">
+                    Work order created successfully in this demo.
+                </div>
+
+                <form id="newWorkForm" onsubmit="return createWorkOrder(event);">
+
+                    <div class="form-grid">
+
+                        <div class="group">
+                            <label>Related Complaint ID</label>
+                            <input type="text" id="complaint"
+                                placeholder="Example: CMP-1001"
+                                required="required"/>
+                        </div>
+
+                        <div class="group">
+                            <label>Work Order Title</label>
+                            <input type="text" id="title"
+                                placeholder="Enter work order title"
+                                required="required"/>
+                        </div>
+
+                        <div class="group">
+                            <label>Department</label>
+                            <select id="department" required="required">
+                                <option value="">Select department</option>
+                                <option value="Water">Water</option>
+                                <option value="Power">Power</option>
+                                <option value="Roads">Roads</option>
+                            </select>
+                        </div>
+
+                        <div class="group">
+                            <label>Assigned Field Worker</label>
+                            <input type="text" id="worker"
+                                placeholder="Enter worker name"/>
+                        </div>
+
+                        <div class="group">
+                            <label>Priority</label>
+                            <select id="priority" required="required">
+                                <option value="">Select priority</option>
+                                <option value="Critical">Critical</option>
+                                <option value="High">High</option>
+                                <option value="Medium">Medium</option>
+                                <option value="Low">Low</option>
+                            </select>
+                        </div>
+
+                        <div class="group">
+                            <label>Due Date</label>
+                            <input type="date" id="dueDate"
+                                required="required"/>
+                        </div>
+
+                        <div class="group full">
+                            <label>Work Description</label>
+                            <textarea id="description"
+                                placeholder="Describe the repair or maintenance task"
+                                required="required"></textarea>
+                        </div>
+
+                    </div>
+
+                    <div class="actions">
+                        <button type="reset" class="secondary">Clear</button>
+                        <button type="submit" class="primary">Create Work Order</button>
+                    </div>
+
+                </form>
+
+            </div>
+
+            <div class="panel">
+
+                <h2>Work Order Tracking</h2>
+
+                <div class="filters">
+
+                    <input type="text" id="search"
+                        placeholder="Search work order..."
+                        onkeyup="filterOrders();"/>
+
+                    <select id="statusFilter" onchange="filterOrders();">
+                        <option value="">All Statuses</option>
+                        <option value="New">New</option>
+                        <option value="Assigned">Assigned</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Completed">Completed</option>
+                    </select>
+
+                </div>
+
+                <div class="table-wrapper">
+
+                    <table id="ordersTable">
+
+                        <thead>
+                            <tr>
+                                <th>Work Order ID</th>
+                                <th>Complaint ID</th>
+                                <th>Task</th>
+                                <th>Department</th>
+                                <th>Worker</th>
+                                <th>Priority</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <tr>
+                                <td>WO-2001</td>
+                                <td>CMP-1001</td>
+                                <td>Water Pipe Repair</td>
+                                <td>Water</td>
+                                <td>Ramesh</td>
+                                <td>High</td>
+                                <td><span class="status progress-status">In Progress</span></td>
+                            </tr>
+
+                            <tr>
+                                <td>WO-2002</td>
+                                <td>CMP-1002</td>
+                                <td>Streetlight Replacement</td>
+                                <td>Power</td>
+                                <td>Not Assigned</td>
+                                <td>Medium</td>
+                                <td><span class="status new">New</span></td>
+                            </tr>
+
+                            <tr>
+                                <td>WO-2003</td>
+                                <td>CMP-1003</td>
+                                <td>Road Pothole Repair</td>
+                                <td>Roads</td>
+                                <td>Suresh</td>
+                                <td>High</td>
+                                <td><span class="status completed">Completed</span></td>
+                            </tr>
+
+                            <tr>
+                                <td>WO-2004</td>
+                                <td>CMP-1004</td>
+                                <td>Drainage Cleaning</td>
+                                <td>Water</td>
+                                <td>Kiran</td>
+                                <td>Medium</td>
+                                <td><span class="status assigned">Assigned</span></td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+function createWorkOrder(e) {
+
+    e.preventDefault();
+
+    var complaint = document.getElementById("complaint").value;
+    var title = document.getElementById("title").value;
+    var department = document.getElementById("department").value;
+    var worker = document.getElementById("worker").value || "Not Assigned";
+    var priority = document.getElementById("priority").value;
+
+    var table = document.getElementById("ordersTable");
+    var body = table.getElementsByTagName("tbody")[0];
+
+    var id = "WO-" + (2001 + body.rows.length);
+
+    var row = body.insertRow(0);
+
+    var values = [
+        id,
+        complaint,
+        title,
+        department,
+        worker,
+        priority
+    ];
+
+    for (var i = 0; i &lt; values.length; i++) {
+        var cell = row.insertCell(i);
+        cell.textContent = values[i];
+    }
+
+    var statusCell = row.insertCell(6);
+
+    var badge = document.createElement("span");
+    badge.className = "status new";
+    badge.textContent = "New";
+    statusCell.appendChild(badge);
+
+    document.getElementById("total").textContent =
+        Number(document.getElementById("total").textContent) + 1;
+
+    document.getElementById("newCount").textContent =
+        Number(document.getElementById("newCount").textContent) + 1;
+
+    document.getElementById("successMessage").style.display = "block";
+
+    document.getElementById("newWorkForm").reset();
+
+    filterOrders();
+
+    return false;
+}
+
+function filterOrders() {
+
+    var search = document.getElementById("search").value.toLowerCase();
+    var status = document.getElementById("statusFilter").value.toLowerCase();
+
+    var rows = document.getElementById("ordersTable")
+        .getElementsByTagName("tbody")[0].rows;
+
+    for (var i = 0; i &lt; rows.length; i++) {
+
+        var text = rows[i].textContent.toLowerCase();
+        var rowStatus = rows[i].cells[6].textContent.toLowerCase();
+
+        rows[i].style.display =
+            text.indexOf(search) !== -1 &amp;&amp;
+            (status === "" || rowStatus === status) ? "" : "none";
+    }
+}
+
+</script>
+
+</body>
+</html>
+</j:jelly>
+]]></html>
+        <name>Work Orders</name>
+        <processing_script/>
+        <sys_class_name>sys_ui_page</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-27 13:40:22</sys_created_on>
+        <sys_id>70561a75117c13107f448c1c654995e3</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name>Work Orders</sys_name>
+        <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_update_name>sys_ui_page_70561a75117c13107f448c1c654995e3</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-11-28 06:21:06</sys_updated_on>
+    </sys_ui_page>
+</record_update>

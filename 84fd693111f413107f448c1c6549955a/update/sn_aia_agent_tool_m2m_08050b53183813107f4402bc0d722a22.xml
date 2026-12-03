@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sn_aia_agent_tool_m2m">
+    <sn_aia_agent_tool_m2m action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <agent display_value="SUCM Civic Support Agent">85493a9718b413107f4402bc0d722a74</agent>
+        <description>Retrieves a citizen's complaint status from the SUCM Complaint table using the complaint number and registered phone number. Verifies that both match before returning complaint details.</description>
+        <display_mode>inline</display_mode>
+        <display_output>true</display_output>
+        <document_status/>
+        <entity>sn_aia_agent</entity>
+        <entity_id>85493a9718b413107f4402bc0d722a74</entity_id>
+        <execution_mode>copilot</execution_mode>
+        <inputs>[{"name":"complaint_number","value":"","description":"Complaint reference number provided by the citizen","mandatory":false},{"name":"registered_phone","value":"","description":"Create record Create &amp; return a record on a given table. Fails if business rules or data policies prevent the update. Delete records Deletes one or more records on a given table. Fails if business rules or data policies prevent the delete. Look up records Return the count &amp; record(s) that meet the search criterion. Records can be used in flow iterations. Update records Updates one or more records on a given table. Fails if business rules or data policies prevent the update.","mandatory":false},{"name":"crudInputs","value":{"operation":"lookup","table":{"value":"x_snc_smart_urba_0_complaint","displayValue":"Complaint"},"query":"complaint_number=Agent input / complaint number","returnFields":[{"name":"complaint_number","label":"Complaint Number","type":"string","referenceTable":null,"referenceTableDefaultField":null,"referenceKey":null,"id":"complaint_number","sublabel":"complaint_number"},{"name":"status","label":"status","type":"choice","referenceTable":null,"referenceTableDefaultField":null,"referenceKey":null,"id":"status","sublabel":"status"},{"name":"department","label":"Department","type":"reference","referenceTable":"x_snc_smart_urba_0_department","referenceTableDefaultField":"department_name","referenceKey":null,"id":"department","sublabel":"department"},{"name":"priority","label":"Priority","type":"choice","referenceTable":null,"referenceTableDefaultField":null,"referenceKey":null,"id":"priority","sublabel":"priority"},{"name":"issue_type","label":"Issue Type","type":"choice","referenceTable":null,"referenceTableDefaultField":null,"referenceKey":null,"id":"issue_type","sublabel":"issue_type"},{"name":"reported_date","label":"Reported Date","type":"glide_date_time","referenceTable":null,"referenceTableDefaultField":null,"referenceKey":null,"id":"reported_date","sublabel":"reported_date"},{"name":"location","label":"Location","type":"string","referenceTable":null,"referenceTableDefaultField":null,"referenceKey":null,"id":"location","sublabel":"location"},{"name":"descriptio0","label":"Description","type":"string","referenceTable":null,"referenceTableDefaultField":null,"referenceKey":null,"id":"descriptio0","sublabel":"descriptio0"},{"name":"descrption","label":"Descrption","type":"string","referenceTable":null,"referenceTableDefaultField":null,"referenceKey":null,"id":"descrption","sublabel":"descrption"}],"limit":"5","orderBy":"reported_date","sortType":"z_to_a"},"description":"CRUD Input Variables. These are already pre-defined. Under no circumstances should you prompt the user for this information or attempt to change these values."}]</inputs>
+        <max_auto_executions>10</max_auto_executions>
+        <name>SUCM Complaint Status Lookup</name>
+        <output_transformation_strategy>none</output_transformation_strategy>
+        <post_message/>
+        <post_processing_script/>
+        <pre_message/>
+        <pre_run>false</pre_run>
+        <requires_text_refined_message>false</requires_text_refined_message>
+        <requires_widget_transformation>true</requires_widget_transformation>
+        <should_display_refined_message>false</should_display_refined_message>
+        <sys_class_name>sn_aia_agent_tool_m2m</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-02 08:51:30</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_id>08050b53183813107f4402bc0d722a22</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>SUCM Complaint Status Lookup</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_update_name>sn_aia_agent_tool_m2m_08050b53183813107f4402bc0d722a22</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-02 08:51:30</sys_updated_on>
+        <timeout/>
+        <tool display_value="SUCM Complaint Status Lookup">bff40b53183813107f4402bc0d722a1b</tool>
+        <tool_attributes>{}</tool_attributes>
+        <transformation_instructions/>
+        <widgets>db0e858eff62b210f465ffffffffff2c</widgets>
+    </sn_aia_agent_tool_m2m>
+</record_update>

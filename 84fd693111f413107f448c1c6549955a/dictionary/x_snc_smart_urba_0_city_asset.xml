@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element attributes="enforce_dot_walk_cross_scope_access=true" db_object_id="1b4bb1b111b813107f448c1c65499539" label="City Asset" max_length="40" name="x_snc_smart_urba_0_city_asset" type="collection">
+        <element choice="1" label="Asset Type" max_length="40" name="asset_type" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Water Tank" value="water_tank"/>
+                <element inactive_on_update="false" label="Drainage System" value="drainage"/>
+                <element inactive_on_update="false" label="Power Line" sequence="1" value="power_line"/>
+                <element inactive_on_update="false" label="Street Light" value="street_light"/>
+                <element inactive_on_update="false" label="Sewer Line" value="sewer_line"/>
+                <element inactive_on_update="false" label="Road" sequence="2" value="road"/>
+                <element inactive_on_update="false" label="Transformer" value="transformer"/>
+                <element inactive_on_update="false" label="Water Pipeline" sequence="0" value="water_pipeline"/>
+                <element inactive_on_update="false" label="Pumping Station" value="pumping_station"/>
+            </choice>
+        </element>
+        <element display="true" label="Asset Name" max_length="100" name="asset_name" type="string"/>
+        <element label="Location" max_length="255" name="location" type="string"/>
+        <element label="Department" max_length="32" name="department" reference="x_snc_smart_urba_0_department" type="reference"/>
+        <element choice="1" label="Asset Status" max_length="40" name="asset_status" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Under Repair" value="under_repair"/>
+                <element inactive_on_update="false" label="Operational" sequence="0" value="operational"/>
+                <element inactive_on_update="false" label="Under Maintenance" sequence="1" value="under_maintenance"/>
+                <element inactive_on_update="false" label="Damaged" sequence="2" value="damaged"/>
+                <element inactive_on_update="false" label="Retired" value="retired"/>
+            </choice>
+        </element>
+        <element label="Installation Date" max_length="40" name="installation_date" type="glide_date"/>
+        <index name="index">
+            <element name="department"/>
+        </index>
+    </element>
+</database>
