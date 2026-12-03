@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element attributes="enforce_dot_walk_cross_scope_access=true" db_object_id="e76bb9b111b813107f448c1c65499510" label="Field Worker" max_length="40" name="x_snc_smart_urba_0_field_worker" type="collection">
+        <element label="Ward Number" max_length="50" name="ward_number" type="string"/>
+        <element label="Worker Name" max_length="100" name="worker_name" type="string"/>
+        <element label="Designation" max_length="40" name="designation" type="string"/>
+        <element label="Employee ID" max_length="30" name="employee_id" type="string"/>
+        <element label="Skills" max_length="255" name="skills" type="string"/>
+        <element label="Active" max_length="40" name="active" type="boolean"/>
+        <element label="Assigned Area" max_length="40" name="assigned_area" type="string"/>
+        <element label="Department" max_length="32" name="department" reference="x_snc_smart_urba_0_department" type="reference"/>
+        <element label="Email" max_length="100" name="email" type="string"/>
+        <element choice="1" label="Availability" max_length="40" name="availability" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Busy" sequence="1" value="busy"/>
+                <element inactive_on_update="false" label="Available" sequence="0" value="available"/>
+                <element inactive_on_update="false" label="Off Duty" sequence="2" value="off_duty"/>
+            </choice>
+        </element>
+        <element label="Phone" max_length="15" name="phone" type="string"/>
+        <index name="index">
+            <element name="department"/>
+        </index>
+    </element>
+</database>

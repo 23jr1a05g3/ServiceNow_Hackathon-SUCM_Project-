@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>package_private</access>
+        <active>true</active>
+        <api_name>x_snc_smart_urba_0.SUCMDepartmentAjax</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description/>
+        <mobile_callable>false</mobile_callable>
+        <name>SUCMDepartmentAjax</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[
+var SUCMDepartmentAjax = Class.create();
+SUCMDepartmentAjax.prototype = Object.extendsObject(global.AbstractAjaxProcessor, {
+
+    insertDepartment: function() {
+
+        var name = (this.getParameter('sysparm_department_name') || '').trim();
+        var code = (this.getParameter('sysparm_code') || '').trim().toUpperCase();
+        var head = (this.getParameter('sysparm_head') || '').trim();
+        var phone = (this.getParameter('sysparm_phone') || '').trim();
+        var hours = (this.getParameter('sysparm_hours') || '').trim();
+        var status = this.getParameter('sysparm_status');
+
+        var table = 'x_snc_smart_urba_0_department';
+
+        if (!name || !code) {
+            return 'ERROR|Department name and code are required.';
+        }
+
+        var allowedNames = ['water', 'power', 'roads'];
+
+        if (allowedNames.indexOf(name) == -1) {
+            return 'ERROR|Invalid department name.';
+        }
+
+        if (!/^[A-Z0-9-]+$/.test(code)) {
+            return 'ERROR|Invalid department code.';
+        }
+
+        if (phone && !/^[0-9]+$/.test(phone)) {
+            return 'ERROR|Contact number must contain digits only.';
+        }
+
+        var workingHours = 0;
+
+        if (hours) {
+            if (!/^[0-9]+$/.test(hours)) {
+                return 'ERROR|Working hours must be numeric.';
+            }
+
+            workingHours = parseInt(hours, 10);
+
+            if (workingHours < 1 || workingHours > 24) {
+                return 'ERROR|Working hours must be between 1 and 24.';
+            }
+        }
+
+        if (status != 'true' && status != 'false') {
+            return 'ERROR|Invalid department status.';
+        }
+
+        var duplicate = new GlideRecordSecure(table);
+        duplicate.addQuery('department_code', code);
+        duplicate.setLimit(1);
+        duplicate.query();
+
+        if (duplicate.next()) {
+            return 'ERROR|Department code already exists.';
+        }
+
+        var userId = '';
+
+        if (head) {
+            var user = new GlideRecordSecure('sys_user');
+            user.addQuery('name', head);
+            user.setLimit(1);
+            user.query();
+
+            if (!user.next()) {
+                return 'ERROR|Department head not found.';
+            }
+
+            userId = user.getUniqueValue();
+        }
+
+        var department = new GlideRecordSecure(table);
+        department.initialize();
+
+        department.setValue('department_name', name);
+        department.setValue('department_code', code);
+        department.setValue('active', status == 'true' ? '1' : '0');
+
+        if (phone) {
+            department.setValue('contact_number', parseInt(phone, 10));
+        }
+
+        if (hours) {
+            department.setValue('working_hours', workingHours);
+        }
+
+        if (userId) {
+            department.setValue('department_head', userId);
+        }
+
+        var insertedId = department.insert();
+
+        if (!insertedId) {
+            return 'ERROR|Department could not be saved. Check mandatory fields and ACL permissions.';
+        }
+
+        return 'OK|Department registered successfully.';
+    },
+
+    type: 'SUCMDepartmentAjax'
+});
+]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-27 16:02:05</sys_created_on>
+        <sys_id>9677f2f5117053107f448c1c654995ca</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name>SUCMDepartmentAjax</sys_name>
+        <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
+        <sys_policy>read</sys_policy>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_update_name>sys_script_include_9677f2f5117053107f448c1c654995ca</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-11-27 16:54:29</sys_updated_on>
+    </sys_script_include>
+</record_update>

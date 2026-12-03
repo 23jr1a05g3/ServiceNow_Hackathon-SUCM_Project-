@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element attributes="enforce_dot_walk_cross_scope_access=true" db_object_id="593ad29718b013107f4402bc0d722aaf" label="Historical Sensor Data" max_length="40" name="x_snc_smart_urba_0_historical_sensor_data" type="collection">
+        <element label="Message" max_length="255" name="message" type="string"/>
+        <element label="Recorded At" max_length="40" name="recorded_at" type="glide_date_time"/>
+        <element choice="1" label="Comparison" max_length="40" name="comparison" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Equal To" sequence="2" value="equal_to"/>
+                <element inactive_on_update="false" label="Greater Than" sequence="0" value="greater_than"/>
+                <element inactive_on_update="false" label="Less Than" sequence="1" value="less_than"/>
+            </choice>
+        </element>
+        <element label="Sensor ID" max_length="40" name="sensor_id" type="string"/>
+        <element label="Sensor" max_length="32" name="sensor" reference="x_snc_smart_urba_0_sensor" type="reference"/>
+        <element label="Location" max_length="100" name="location" type="string"/>
+        <element label="Threshold" max_length="38" name="threshold" type="decimal"/>
+        <element label="Department" max_length="32" name="department" reference="x_snc_smart_urba_0_department" type="reference"/>
+        <element label="Asset" max_length="32" name="asset" reference="x_snc_smart_urba_0_city_asset" type="reference"/>
+        <element label="Description" max_length="500" name="description" type="string"/>
+        <element label="Sensor Type" max_length="40" name="sensor_type" type="string"/>
+        <element label="Unit" max_length="20" name="unit" type="string"/>
+        <element label="Reading" max_length="38" name="reading" type="decimal"/>
+        <element choice="1" label="Event Status" max_length="40" name="event_status" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Resolved" sequence="2" value="resolved"/>
+                <element inactive_on_update="false" label="Normal" sequence="0" value="normal"/>
+                <element inactive_on_update="false" label="Alert" sequence="1" value="alert"/>
+            </choice>
+        </element>
+        <element label="Recorded By" max_length="32" name="recorded_by" reference="sys_user" type="reference"/>
+        <index name="index">
+            <element name="sensor"/>
+        </index>
+        <index name="index2">
+            <element name="asset"/>
+        </index>
+        <index name="index3">
+            <element name="recorded_by"/>
+        </index>
+        <index name="index4">
+            <element name="department"/>
+        </index>
+    </element>
+</database>

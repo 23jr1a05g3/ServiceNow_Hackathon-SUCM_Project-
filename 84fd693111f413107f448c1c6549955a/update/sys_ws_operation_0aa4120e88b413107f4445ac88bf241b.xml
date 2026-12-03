@@ -1,0 +1,446 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ws_operation">
+    <sys_ws_operation action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <consumes>application/json,application/xml,text/xml</consumes>
+        <consumes_customized>false</consumes_customized>
+        <default_operation_uri/>
+        <enforce_acl/>
+        <http_method>POST</http_method>
+        <name>Receive Sensor Data</name>
+        <operation_script><![CDATA[
+(function process(request, response) {
+
+    var body = request.body.data || {};
+
+    // =====================================
+    // VALIDATE REQUIRED FIELDS
+    // =====================================
+
+    if (!body.sensor_id || !body.sensor_type ||
+        body.reading === undefined ||
+        body.threshold === undefined ||
+        !body.comparison) {
+
+        response.setStatus(400);
+        response.setBody({
+            status: "error",
+            message: "Required sensor fields are missing"
+        });
+        return;
+    }
+
+    // Convert readings into numbers
+    var reading = parseFloat(body.reading);
+    var threshold = parseFloat(body.threshold);
+
+    if (isNaN(reading) || isNaN(threshold)) {
+
+        response.setStatus(400);
+        response.setBody({
+            status: "error",
+            message: "Reading and threshold must be numbers"
+        });
+        return;
+    }
+
+    // =====================================
+    // VALIDATE COMPARISON
+    // =====================================
+
+    var comparison = body.comparison;
+
+    if (comparison != 'less_than' &&
+        comparison != 'greater_than') {
+
+        response.setStatus(400);
+        response.setBody({
+            status: "error",
+            message: "Invalid comparison value"
+        });
+        return;
+    }
+
+    // =====================================
+    // AUTOMATIC THRESHOLD COMPARISON
+    // =====================================
+
+    var isAlert = false;
+
+    if (comparison == 'less_than') {
+        isAlert = reading < threshold;
+    } else {
+        isAlert = reading > threshold;
+    }
+
+    var eventStatus = isAlert ? 'alert' : 'normal';
+
+    // =====================================
+    // GET SENSOR MASTER RECORD
+    // =====================================
+
+    var sensorRecord = new GlideRecord(
+        'x_snc_smart_urba_0_sensor'
+    );
+
+    sensorRecord.addQuery(
+        'sensor_name',
+        body.sensor_id
+    );
+
+    sensorRecord.query();
+
+    if (!sensorRecord.next()) {
+
+        response.setStatus(404);
+        response.setBody({
+            status: "error",
+            message: "Sensor ID not found in Sensor Master",
+            sensor_id: body.sensor_id
+        });
+        return;
+    }
+
+    // =====================================
+    // GENERATE NEW READING TIMESTAMP
+    // =====================================
+
+    var latestReadingTime = new GlideDateTime();
+
+    var readingTimestamp = latestReadingTime.getValue();
+
+    var sensorAgeMinutes = 0;
+
+    gs.info(
+        'New Sensor Reading Time: ' +
+        readingTimestamp
+    );
+
+    // =====================================
+    // GET ASSET AND DEPARTMENT REFERENCES
+    // =====================================
+
+    var assetId = sensorRecord.getValue('asset');
+    var departmentId = sensorRecord.getValue('department');
+
+    if (!assetId || !departmentId) {
+
+        response.setStatus(400);
+        response.setBody({
+            status: "error",
+            message: "Asset or Department missing in Sensor Master"
+        });
+        return;
+    }
+
+    gs.info('SUCM Sensor: ' + body.sensor_id);
+    gs.info('SUCM Asset ID: ' + assetId);
+    gs.info('SUCM Department ID: ' + departmentId);
+
+    // =====================================
+    // GET LOCATION FROM CITY ASSET
+    // =====================================
+
+    var assetRecord = new GlideRecord(
+        'x_snc_smart_urba_0_city_asset'
+    );
+
+    if (assetRecord.get(assetId)) {
+
+        var assetLocation =
+            assetRecord.getValue('location');
+
+        gs.info('SUCM Asset Location: ' + assetLocation);
+
+    } else {
+
+        response.setStatus(400);
+        response.setBody({
+            status: "error",
+            message: "Asset reference not found in City Asset"
+        });
+        return;
+    }
+
+    // =====================================
+    // CREATE SENSOR EVENT
+    // =====================================
+
+    var event = new GlideRecord(
+        'x_snc_smart_urba_0_sensor_event'
+    );
+
+    event.initialize();
+
+    event.setValue('sensor_id', body.sensor_id);
+    event.setValue('sensor_type', body.sensor_type);
+
+    event.setValue('asset', assetId);
+    event.setValue('department', departmentId);
+
+    event.setValue('location', assetLocation);
+
+    event.setValue('reading', reading);
+    event.setValue('threshold', threshold);
+    event.setValue('comparison', comparison);
+
+    event.setValue('received_date', readingTimestamp);
+    event.setValue('event_status', eventStatus);
+
+    var recordId = event.insert();
+
+    if (!recordId) {
+
+        response.setStatus(500);
+        response.setBody({
+            status: "error",
+            message: "Unable to create sensor event"
+        });
+        return;
+    }
+
+    gs.info('SUCM Saved Asset: ' + event.getValue('asset'));
+    gs.info('SUCM Saved Department: ' + event.getValue('department'));
+
+    // =====================================
+    // UPDATE SENSOR MASTER RECORD
+    // =====================================
+
+    var sensorUpdated = false;
+
+    sensorRecord.setValue(
+        'last_reading_time',
+        readingTimestamp
+    );
+
+    sensorRecord.setValue(
+        'operational_status',
+        'active'
+    );
+
+    var sensorUpdateResult = sensorRecord.update();
+
+    if (sensorUpdateResult) {
+        sensorUpdated = true;
+    }
+
+    gs.info(
+        'SUCM Sensor Master Updated: ' +
+        body.sensor_id
+    );
+
+    // =====================================
+    // CALCULATE AGE AFTER NEW READING
+    // =====================================
+
+    var currentTimeForAge = new GlideDateTime();
+
+    var ageMilliseconds =
+        currentTimeForAge.getNumericValue() -
+        latestReadingTime.getNumericValue();
+
+    sensorAgeMinutes = Math.floor(
+        ageMilliseconds / 60000
+    );
+
+    gs.info(
+        'Updated Sensor Age: ' +
+        sensorAgeMinutes +
+        ' | Sensor ID: ' + body.sensor_id
+    );
+
+    // =====================================
+    // DUPLICATE INCIDENT PREVENTION
+    // =====================================
+
+    var incidentId = "";
+    var incidentCreated = false;
+    var incidentReused = false;
+
+    if (eventStatus == 'alert') {
+
+        var shortDescription =
+            'Sensor Alert - ' + body.sensor_id;
+
+        var existingIncident = new GlideRecord('incident');
+
+        existingIncident.addQuery('active', true);
+
+        existingIncident.addQuery(
+            'short_description',
+            shortDescription
+        );
+
+        existingIncident.query();
+
+        if (existingIncident.next()) {
+
+            incidentId = existingIncident.getUniqueValue();
+            incidentReused = true;
+
+        } else {
+
+            var caller = new GlideRecord('sys_user');
+
+            caller.addQuery('user_name', 'admin');
+            caller.query();
+
+            if (caller.next()) {
+
+                var incident = new GlideRecord('incident');
+
+                incident.initialize();
+
+                incident.setValue(
+                    'caller_id',
+                    caller.getUniqueValue()
+                );
+
+                incident.setValue(
+                    'short_description',
+                    shortDescription
+                );
+
+                incident.setValue(
+                    'description',
+                    'Automatic Sensor Alert\n' +
+                    'Sensor ID: ' + body.sensor_id + '\n' +
+                    'Sensor Type: ' + body.sensor_type + '\n' +
+                    'Reading: ' + reading + '\n' +
+                    'Threshold: ' + threshold + '\n' +
+                    'Comparison: ' + comparison + '\n' +
+                    'Sensor Event ID: ' + recordId
+                );
+
+                incident.setValue('impact', '2');
+                incident.setValue('urgency', '2');
+                incident.setValue('state', '1');
+
+                var newIncidentId = incident.insert();
+
+                if (newIncidentId) {
+
+                    incidentId = newIncidentId;
+                    incidentCreated = true;
+                }
+            }
+        }
+    }
+
+    // =====================================
+    // CROSS-UTILITY CORRELATION - 30 MINUTES
+    // =====================================
+
+    var correlationDetected = false;
+    var correlatedDepartments = [];
+
+    if (eventStatus == 'alert') {
+
+        var timeLimit = new GlideDateTime();
+
+        timeLimit.addSeconds(-1800);
+
+        var recentAlerts = new GlideRecord(
+            'x_snc_smart_urba_0_sensor_event'
+        );
+
+        recentAlerts.addQuery('event_status', 'alert');
+
+        recentAlerts.addQuery(
+            'received_date',
+            '>=',
+            timeLimit
+        );
+
+        recentAlerts.query();
+
+        var departmentTracker = {};
+
+        while (recentAlerts.next()) {
+
+            var deptId = recentAlerts.getValue('department');
+
+            if (deptId && !departmentTracker[deptId]) {
+
+                departmentTracker[deptId] = true;
+
+                correlatedDepartments.push(
+                    recentAlerts.getDisplayValue('department')
+                );
+            }
+        }
+
+        if (correlatedDepartments.length >= 2) {
+
+            correlationDetected = true;
+
+            gs.info(
+                'SUCM CROSS-UTILITY CORRELATION DETECTED: ' +
+                correlatedDepartments.join(', ')
+            );
+        }
+    }
+
+    // =====================================
+    // FINAL API RESPONSE
+    // =====================================
+
+    response.setStatus(201);
+
+    response.setBody({
+
+        status: "success",
+        message: "Sensor event created successfully",
+
+        sensor_id: body.sensor_id,
+
+        asset: assetRecord.getDisplayValue(),
+        department: sensorRecord.getDisplayValue('department'),
+
+        reading: reading,
+        threshold: threshold,
+        comparison: comparison,
+        event_status: eventStatus,
+
+        sensor_age_minutes: sensorAgeMinutes,
+
+        sensor_event_sys_id: recordId,
+
+        sensor_master_updated: sensorUpdated,
+
+        incident_created: incidentCreated,
+        incident_reused: incidentReused,
+        incident_sys_id: incidentId,
+
+        correlation_detected: correlationDetected,
+        correlated_departments: correlatedDepartments,
+        correlation_window: "30 minutes"
+    });
+
+})(request, response);
+]]></operation_script>
+        <operation_uri>/api/x_snc_smart_urba_0/sucm_iot_sensor_api/sensor</operation_uri>
+        <produces>application/json,application/xml,text/xml</produces>
+        <produces_customized>false</produces_customized>
+        <relative_path>/sensor</relative_path>
+        <request_example/>
+        <requires_acl_authorization>true</requires_acl_authorization>
+        <requires_authentication>true</requires_authentication>
+        <requires_snc_internal_role>true</requires_snc_internal_role>
+        <short_description/>
+        <support_trailing_slash>false</support_trailing_slash>
+        <sys_class_name>sys_ws_operation</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-28 08:44:19</sys_created_on>
+        <sys_id>0aa4120e88b413107f4445ac88bf241b</sys_id>
+        <sys_mod_count>17</sys_mod_count>
+        <sys_name>Receive Sensor Data</sys_name>
+        <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_update_name>sys_ws_operation_0aa4120e88b413107f4445ac88bf241b</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-02 05:35:57</sys_updated_on>
+        <web_service_definition display_value="SUCM IoT Sensor API">bf5fcece887413107f4445ac88bf24a4</web_service_definition>
+        <web_service_version/>
+    </sys_ws_operation>
+</record_update>

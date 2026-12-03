@@ -1,0 +1,431 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ui_page">
+    <sys_ui_page action="DELETE">
+        <category>general</category>
+        <client_script/>
+        <description/>
+        <direct>false</direct>
+        <endpoint>x_snc_smart_urba_0_SUCMCitizenComplaintAjax.do</endpoint>
+        <html><![CDATA[
+var SUCMCitizenComplaintAjax = Class.create();
+
+SUCMCitizenComplaintAjax.prototype = Object.extendsObject(
+    global.AbstractAjaxProcessor, {
+
+    // STEP 1: Test GlideAjax connection
+    testConnection: function() {
+        return "SUCM AJAX CONNECTION WORKING";
+    },
+
+    // STEP 2: Register citizen complaint
+    submitComplaint: function() {
+
+        try {
+            var citizenName = this.getParameter("sysparm_citizen_name");
+            var phone = this.getParameter("sysparm_phone");
+            var issueType = this.getParameter("sysparm_issue_type");
+            var priority = this.getParameter("sysparm_priority");
+            var ward = this.getParameter("sysparm_ward");
+            var location = this.getParameter("sysparm_location");
+            var description = this.getParameter("sysparm_description");
+
+            // Validate required fields
+            if (!citizenName || !phone || !issueType ||
+                !priority || !ward || !location || !description) {
+
+                return JSON.stringify({
+                    success: false,
+                    message: "Please provide all required complaint details."
+                });
+            }
+
+            if (!/^[0-9]{10}$/.test(phone)) {
+                return JSON.stringify({
+                    success: false,
+                    message: "Enter a valid 10-digit phone number."
+                });
+            }
+
+            // Map issue type to department
+            var issueDepartment = {
+                "water_leakage": "water",
+                "water_shortage": "water",
+                "power_failure": "power",
+                "transformer_fault": "power",
+                "pothole": "roads",
+                "road_damage": "roads",
+                "waterlogging": "roads"
+            };
+
+            var departmentValue = issueDepartment[issueType];
+
+            if (!departmentValue) {
+                return JSON.stringify({
+                    success: false,
+                    message: "Invalid complaint issue type."
+                });
+            }
+
+            // Validate priority
+            var allowedPriorities = [
+                "low", "medium", "high", "critical"
+            ];
+
+            if (allowedPriorities.indexOf(priority) === -1) {
+                return JSON.stringify({
+                    success: false,
+                    message: "Invalid complaint priority."
+                });
+            }
+
+            // Find department record
+            var department = new GlideRecord(
+                "x_snc_smart_urba_0_department"
+            );
+
+            department.addQuery("department_name", departmentValue);
+            department.addQuery("active", true);
+            department.setLimit(1);
+            department.query();
+
+            if (!department.next()) {
+                return JSON.stringify({
+                    success: false,
+                    message: "The selected department is unavailable."
+                });
+            }
+
+            var departmentId = department.getUniqueValue();
+
+            // Find existing citizen
+            var citizen = new GlideRecord(
+                "x_snc_smart_urba_0_citizen"
+            );
+
+            citizen.addQuery("phone", phone);
+            citizen.setLimit(1);
+            citizen.query();
+
+            var citizenId;
+
+            if (citizen.next()) {
+                citizenId = citizen.getUniqueValue();
+
+                // Update citizen name if changed
+                citizen.setValue("citizen_name", citizenName);
+                citizen.update();
+
+            } else {
+                citizen.initialize();
+                citizen.setValue("citizen_name", citizenName);
+                citizen.setValue("phone", phone);
+
+                citizenId = citizen.insert();
+
+                if (!citizenId) {
+                    return JSON.stringify({
+                        success: false,
+                        message: "Unable to create citizen record."
+                    });
+                }
+            }
+
+            // Create complaint
+            var complaint = new GlideRecord(
+                "x_snc_smart_urba_0_complaint"
+            );
+
+            complaint.initialize();
+
+            var complaintNumber =
+                "SUCM" + new GlideDateTime().getNumericValue();
+
+            complaint.setValue("complaint_number", complaintNumber);
+            complaint.setValue("citizen", citizenId);
+            complaint.setValue("department", departmentId);
+            complaint.setValue("issue_type", issueType);
+            complaint.setValue("priority", priority);
+            complaint.setValue("status", "new");
+            complaint.setValue("source", "citizen");
+            complaint.setValue("reported_date", gs.nowDateTime());
+            complaint.setValue("ward_number", ward);
+            complaint.setValue("location", location);
+            complaint.setValue("description", description);
+
+            var complaintId = complaint.insert();
+
+            if (!complaintId) {
+                return JSON.stringify({
+                    success: false,
+                    message: "Complaint record could not be saved."
+                });
+            }
+
+            gs.info(
+                "SUCM: Complaint created successfully. Number: " +
+                complaintNumber
+            );
+
+            return JSON.stringify({
+                success: true,
+                message: "Complaint registered successfully.",
+                complaint_number: complaintNumber
+            });
+
+        } catch (error) {
+
+            gs.error(
+                "SUCM Complaint Registration Error: " + error
+            );
+
+            return JSON.stringify({
+                success: false,
+                message: "Server error while registering complaint."
+            });
+        }
+    },
+
+    type: "SUCMCitizenComplaintAjax"
+});
+]]></html>
+        <name>SUCMCitizenComplaintAjax</name>
+        <processing_script/>
+        <sys_class_name>sys_ui_page</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-28 16:08:54</sys_created_on>
+        <sys_id>5f92c45a88b853107f4445ac88bf2412</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name>SUCMCitizenComplaintAjax</sys_name>
+        <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_update_name>sys_ui_page_5f92c45a88b853107f4445ac88bf2412</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-11-28 16:39:55</sys_updated_on>
+    </sys_ui_page>
+    <sys_update_version action="INSERT_OR_UPDATE">
+        <action>DELETE</action>
+        <application display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</application>
+        <file_path/>
+        <instance_id>eb43f8e9c3b81f50ec0f5385e00131d6</instance_id>
+        <instance_name>sya-nov-9578-0001</instance_name>
+        <name>sys_ui_page_5f92c45a88b853107f4445ac88bf2412</name>
+        <payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_ui_page"&gt;&lt;sys_ui_page action="INSERT_OR_UPDATE"&gt;&lt;category&gt;general&lt;/category&gt;&lt;client_script/&gt;&lt;description/&gt;&lt;direct&gt;false&lt;/direct&gt;&lt;endpoint&gt;x_snc_smart_urba_0_SUCMCitizenComplaintAjax.do&lt;/endpoint&gt;&lt;html&gt;&lt;![CDATA[
+var SUCMCitizenComplaintAjax = Class.create();
+
+SUCMCitizenComplaintAjax.prototype = Object.extendsObject(
+    global.AbstractAjaxProcessor, {
+
+    // STEP 1: Test GlideAjax connection
+    testConnection: function() {
+        return "SUCM AJAX CONNECTION WORKING";
+    },
+
+    // STEP 2: Register citizen complaint
+    submitComplaint: function() {
+
+        try {
+            var citizenName = this.getParameter("sysparm_citizen_name");
+            var phone = this.getParameter("sysparm_phone");
+            var issueType = this.getParameter("sysparm_issue_type");
+            var priority = this.getParameter("sysparm_priority");
+            var ward = this.getParameter("sysparm_ward");
+            var location = this.getParameter("sysparm_location");
+            var description = this.getParameter("sysparm_description");
+
+            // Validate required fields
+            if (!citizenName || !phone || !issueType ||
+                !priority || !ward || !location || !description) {
+
+                return JSON.stringify({
+                    success: false,
+                    message: "Please provide all required complaint details."
+                });
+            }
+
+            if (!/^[0-9]{10}$/.test(phone)) {
+                return JSON.stringify({
+                    success: false,
+                    message: "Enter a valid 10-digit phone number."
+                });
+            }
+
+            // Map issue type to department
+            var issueDepartment = {
+                "water_leakage": "water",
+                "water_shortage": "water",
+                "power_failure": "power",
+                "transformer_fault": "power",
+                "pothole": "roads",
+                "road_damage": "roads",
+                "waterlogging": "roads"
+            };
+
+            var departmentValue = issueDepartment[issueType];
+
+            if (!departmentValue) {
+                return JSON.stringify({
+                    success: false,
+                    message: "Invalid complaint issue type."
+                });
+            }
+
+            // Validate priority
+            var allowedPriorities = [
+                "low", "medium", "high", "critical"
+            ];
+
+            if (allowedPriorities.indexOf(priority) === -1) {
+                return JSON.stringify({
+                    success: false,
+                    message: "Invalid complaint priority."
+                });
+            }
+
+            // Find department record
+            var department = new GlideRecord(
+                "x_snc_smart_urba_0_department"
+            );
+
+            department.addQuery("department_name", departmentValue);
+            department.addQuery("active", true);
+            department.setLimit(1);
+            department.query();
+
+            if (!department.next()) {
+                return JSON.stringify({
+                    success: false,
+                    message: "The selected department is unavailable."
+                });
+            }
+
+            var departmentId = department.getUniqueValue();
+
+            // Find existing citizen
+            var citizen = new GlideRecord(
+                "x_snc_smart_urba_0_citizen"
+            );
+
+            citizen.addQuery("phone", phone);
+            citizen.setLimit(1);
+            citizen.query();
+
+            var citizenId;
+
+            if (citizen.next()) {
+                citizenId = citizen.getUniqueValue();
+
+                // Update citizen name if changed
+                citizen.setValue("citizen_name", citizenName);
+                citizen.update();
+
+            } else {
+                citizen.initialize();
+                citizen.setValue("citizen_name", citizenName);
+                citizen.setValue("phone", phone);
+
+                citizenId = citizen.insert();
+
+                if (!citizenId) {
+                    return JSON.stringify({
+                        success: false,
+                        message: "Unable to create citizen record."
+                    });
+                }
+            }
+
+            // Create complaint
+            var complaint = new GlideRecord(
+                "x_snc_smart_urba_0_complaint"
+            );
+
+            complaint.initialize();
+
+            var complaintNumber =
+                "SUCM" + new GlideDateTime().getNumericValue();
+
+            complaint.setValue("complaint_number", complaintNumber);
+            complaint.setValue("citizen", citizenId);
+            complaint.setValue("department", departmentId);
+            complaint.setValue("issue_type", issueType);
+            complaint.setValue("priority", priority);
+            complaint.setValue("status", "new");
+            complaint.setValue("source", "citizen");
+            complaint.setValue("reported_date", gs.nowDateTime());
+            complaint.setValue("ward_number", ward);
+            complaint.setValue("location", location);
+            complaint.setValue("description", description);
+
+            var complaintId = complaint.insert();
+
+            if (!complaintId) {
+                return JSON.stringify({
+                    success: false,
+                    message: "Complaint record could not be saved."
+                });
+            }
+
+            gs.info(
+                "SUCM: Complaint created successfully. Number: " +
+                complaintNumber
+            );
+
+            return JSON.stringify({
+                success: true,
+                message: "Complaint registered successfully.",
+                complaint_number: complaintNumber
+            });
+
+        } catch (error) {
+
+            gs.error(
+                "SUCM Complaint Registration Error: " + error
+            );
+
+            return JSON.stringify({
+                success: false,
+                message: "Server error while registering complaint."
+            });
+        }
+    },
+
+    type: "SUCMCitizenComplaintAjax"
+});
+]]&gt;&lt;/html&gt;&lt;name&gt;SUCMCitizenComplaintAjax&lt;/name&gt;&lt;processing_script/&gt;&lt;sys_class_name&gt;sys_ui_page&lt;/sys_class_name&gt;&lt;sys_created_by&gt;admin&lt;/sys_created_by&gt;&lt;sys_created_on&gt;2026-11-28 16:08:54&lt;/sys_created_on&gt;&lt;sys_id&gt;5f92c45a88b853107f4445ac88bf2412&lt;/sys_id&gt;&lt;sys_mod_count&gt;1&lt;/sys_mod_count&gt;&lt;sys_name&gt;SUCMCitizenComplaintAjax&lt;/sys_name&gt;&lt;sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0"&gt;84fd693111f413107f448c1c6549955a&lt;/sys_package&gt;&lt;sys_policy/&gt;&lt;sys_scope display_value="Smart Urban Corporation Management"&gt;84fd693111f413107f448c1c6549955a&lt;/sys_scope&gt;&lt;sys_update_name&gt;sys_ui_page_5f92c45a88b853107f4445ac88bf2412&lt;/sys_update_name&gt;&lt;sys_updated_by&gt;admin&lt;/sys_updated_by&gt;&lt;sys_updated_on&gt;2026-11-28 16:39:55&lt;/sys_updated_on&gt;&lt;/sys_ui_page&gt;&lt;/record_update&gt;</payload>
+        <payload_hash>-441794447</payload_hash>
+        <record_name>SUCMCitizenComplaintAjax</record_name>
+        <reverted_from/>
+        <source>dcfd693111f413107f448c1c6549955e</source>
+        <source_table>sys_update_set</source_table>
+        <state>previous</state>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-28 16:39:55</sys_created_on>
+        <sys_id>26d940d688f853107f4445ac88bf2478</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_recorded_at>1a22307119b0000001</sys_recorded_at>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-11-28 16:39:55</sys_updated_on>
+        <type>UI Page</type>
+        <update_guid>66d940d663f85310ca08a297b39b1877</update_guid>
+        <update_guid_history>66d940d663f85310ca08a297b39b1877:-441794447,54c2c85aa4b85310e691a2e5d48bf8ef:205152364</update_guid_history>
+    </sys_update_version>
+    <sys_metadata_delete action="INSERT_OR_UPDATE">
+        <sys_audit_delete/>
+        <sys_class_name>sys_metadata_delete</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-28 16:52:49</sys_created_on>
+        <sys_db_object display_value="" name="sys_ui_page">sys_ui_page</sys_db_object>
+        <sys_id>a0072524ac4c46679a8c15206fa0a341</sys_id>
+        <sys_metadata>5f92c45a88b853107f4445ac88bf2412</sys_metadata>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>SUCMCitizenComplaintAjax</sys_name>
+        <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
+        <sys_parent/>
+        <sys_policy/>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_scope_delete display_value="">086c46daada347748eb22053d04cdb19</sys_scope_delete>
+        <sys_update_name>sys_ui_page_5f92c45a88b853107f4445ac88bf2412</sys_update_name>
+        <sys_update_version display_value="sys_ui_page_5f92c45a88b853107f4445ac88bf2412">26d940d688f853107f4445ac88bf2478</sys_update_version>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-11-28 16:52:49</sys_updated_on>
+    </sys_metadata_delete>
+</record_update>

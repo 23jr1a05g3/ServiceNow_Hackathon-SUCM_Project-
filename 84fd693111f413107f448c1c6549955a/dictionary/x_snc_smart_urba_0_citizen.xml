@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element attributes="enforce_dot_walk_cross_scope_access=true" db_object_id="067ab53111b813107f448c1c6549950a" label="Citizen" max_length="40" name="x_snc_smart_urba_0_citizen" type="collection">
+        <element label="Email" max_length="40" name="emai0" type="string"/>
+        <element display="true" label="Citizen Name" mandatory="true" max_length="100" name="citizen_name" type="string"/>
+        <element label="Ward Number" max_length="50" name="ward_number" type="string"/>
+        <element label="Pincode" max_length="40" name="pincode" type="integer"/>
+        <element label="phone" max_length="15" name="phone" type="string"/>
+        <element label="User" max_length="32" name="user" reference="sys_user" type="reference"/>
+        <element label="State" max_length="40" name="state" type="string"/>
+        <element label="Landmark" max_length="40" name="landmark" type="string"/>
+        <element label="City" max_length="40" name="city" type="string"/>
+        <element label="Address" max_length="40" name="address" type="string"/>
+        <index name="index">
+            <element name="user"/>
+        </index>
+    </element>
+</database>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element attributes="enforce_dot_walk_cross_scope_access=true" db_object_id="a58ec29f183013107f4402bc0d722aea" label="Maintenance History" max_length="40" name="x_snc_smart_urba_0_maintenance_history" type="collection">
+        <element label="Work Order" max_length="32" name="work_order" reference="x_snc_smart_urba_0_infrastructure_work_order" type="reference"/>
+        <element choice="1" label="Maintenance Type" max_length="40" name="maintenance_type" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Preventive" sequence="0" value="preventive"/>
+                <element inactive_on_update="false" label="Repair" sequence="5" value="repair"/>
+                <element inactive_on_update="false" label="Emergency" sequence="2" value="emergency"/>
+                <element inactive_on_update="false" label="Corrective" sequence="1" value="corrective"/>
+                <element inactive_on_update="false" label="Routine Inspection" sequence="3" value="routine_inspection"/>
+                <element inactive_on_update="false" label="Electrical Repair" sequence="6" value="electrical_repair"/>
+                <element inactive_on_update="false" label="Upgrade" sequence="4" value="upgrade"/>
+            </choice>
+        </element>
+        <element label="Repair Description" max_length="40" name="repair_description" type="string"/>
+        <element label="Maintenance Record ID" max_length="40" name="maintenance_record_id" type="string"/>
+        <element label="Infrastructure Asset" max_length="32" name="infrastructure_asset" reference="x_snc_smart_urba_0_infrastructure_asset" type="reference"/>
+        <element label="Repair Cost" max_length="38" name="repair_cost" type="decimal"/>
+        <element label="Maintenance Date" max_length="40" name="maintenance_date" type="glide_date"/>
+        <element label="Technician" max_length="32" name="technician" reference="x_snc_smart_urba_0_field_crew" type="reference"/>
+        <element choice="1" label="Verification Status" max_length="40" name="verification_status" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Verified" sequence="1" value="verified"/>
+                <element inactive_on_update="false" label="Rejected" sequence="2" value="rejected"/>
+                <element inactive_on_update="false" label="Pending" sequence="0" value="pending"/>
+            </choice>
+        </element>
+        <element choice="1" label="Maintenance Result" max_length="40" name="maintenance_result" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Successful" sequence="0" value="successful"/>
+                <element inactive_on_update="false" label="Failed" sequence="2" value="failed"/>
+                <element inactive_on_update="false" label="Partially Completed" sequence="1" value="partially_completed"/>
+            </choice>
+        </element>
+        <index name="index">
+            <element name="work_order"/>
+        </index>
+        <index name="index2">
+            <element name="infrastructure_asset"/>
+        </index>
+        <index name="index3">
+            <element name="technician"/>
+        </index>
+    </element>
+</database>

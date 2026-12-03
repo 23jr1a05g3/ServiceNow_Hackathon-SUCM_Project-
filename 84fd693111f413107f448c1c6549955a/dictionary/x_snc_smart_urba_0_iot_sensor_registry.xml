@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element attributes="enforce_dot_walk_cross_scope_access=true" db_object_id="cfe34587413013107f441be86b677577" label="IoT Sensor Registry" max_length="40" name="x_snc_smart_urba_0_iot_sensor_registry" type="collection">
+        <element label="Last Reading Time" max_length="40" name="last_reading_time" type="glide_date_time"/>
+        <element label="Location" max_length="100" name="location" type="string"/>
+        <element choice="1" label="Sensor Type" max_length="40" name="sensor_type" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Power Voltage" sequence="1" value="power_voltage"/>
+                <element inactive_on_update="false" label="Water Pressure" sequence="0" value="water_pressure"/>
+                <element inactive_on_update="false" label="Road Water Level" sequence="2" value="road_water_level"/>
+            </choice>
+        </element>
+        <element label="Sensor ID" max_length="40" name="sensor_id" type="string"/>
+        <element label="Asset" max_length="32" name="asset" reference="x_snc_smart_urba_0_city_asset" type="reference"/>
+        <element choice="1" label="Operational Status" max_length="40" name="operational_status" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Active" sequence="0" value="active"/>
+                <element inactive_on_update="false" label="Maintenance" sequence="2" value="maintenance"/>
+                <element inactive_on_update="false" label="Inactive" sequence="1" value="inactive"/>
+            </choice>
+        </element>
+        <index name="index">
+            <element name="asset"/>
+        </index>
+    </element>
+</database>

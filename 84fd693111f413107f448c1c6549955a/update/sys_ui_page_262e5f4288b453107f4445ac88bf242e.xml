@@ -1,0 +1,1872 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ui_page">
+    <sys_ui_page action="INSERT_OR_UPDATE">
+        <category>general</category>
+        <client_script/>
+        <description>Citizen complaint registration form</description>
+        <direct>false</direct>
+        <endpoint>x_snc_smart_urba_0_register_a_citizen_complaint.do</endpoint>
+        <html><![CDATA[<?xml version="1.0" encoding="utf-8" ?>
+<j:jelly trim="false" xmlns:j="jelly:core" xmlns:g="glide">
+<html>
+<head>
+    <title>SUCM - Citizen Complaint</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 25px;
+            background: #f3f6fa;
+            font-family: Arial, sans-serif;
+            color: #26364a;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 20px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 18px rgba(0,0,0,.08);
+        }
+
+        .header {
+            background: #102b46;
+            color: white;
+            padding: 22px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+        }
+
+        .header h2 { margin: 0 0 8px; }
+        .header p { margin: 0; color: #d5e2ef; }
+
+        .form-row {
+            margin-bottom: 18px;
+            position: relative;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 7px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 14px;
+            background: white;
+            color: #26364a;
+        }
+
+        input[readonly] {
+            background: #f8fafc;
+            color: #475569;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #087e8b;
+        }
+
+        #locationSuggestions {
+            display: none;
+            position: relative;
+            background: white;
+            border: 1px solid #cbd5e1;
+            border-top: none;
+            border-radius: 0 0 6px 6px;
+            max-height: 220px;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+
+        .suggestion-item {
+            padding: 10px 12px;
+            cursor: pointer;
+            border-bottom: 1px solid #eef2f6;
+            font-size: 13px;
+        }
+
+        .suggestion-item:hover {
+            background: #eef7f8;
+        }
+
+        .suggestion-status {
+            padding: 10px 12px;
+            font-size: 13px;
+            color: #526579;
+            background: #f8fbfd;
+        }
+
+        #gpsMessage, #photoMessage {
+            margin: 10px 0 6px;
+            color: #526579;
+            font-size: 13px;
+        }
+
+        .coord-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-top: 12px;
+        }
+
+        #gpsMapContainer {
+            display: none;
+            margin-top: 18px;
+        }
+
+        #gpsMapContainer h3 {
+            font-size: 16px;
+            color: #102b46;
+        }
+
+        .map-help {
+            font-size: 13px;
+            color: #526579;
+        }
+
+        #gpsMap {
+            width: 100%;
+            height: 380px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            z-index: 1;
+        }
+
+        .photo-box {
+            border: 2px dashed #9aafc2;
+            border-radius: 8px;
+            padding: 18px;
+            background: #f8fbfd;
+        }
+
+        #photoPreview {
+            display: none;
+            max-width: 100%;
+            max-height: 260px;
+            margin-top: 15px;
+            border-radius: 8px;
+            border: 1px solid #d5dce5;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .submit-btn {
+            background: #087e8b;
+            color: white;
+        }
+
+        .clear-btn {
+            background: #e5eaf0;
+            color: #26364a;
+        }
+
+        button:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+
+        #formMessage {
+            display: none;
+            margin-top: 18px;
+            padding: 14px;
+            border-radius: 6px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .success {
+            display: block !important;
+            background: #e7f7ed;
+            color: #176b36;
+            border: 1px solid #9bd6ad;
+        }
+
+        .failure {
+            display: block !important;
+            background: #fff0f0;
+            color: #a32929;
+            border: 1px solid #efb0b0;
+        }
+
+        @media(max-width:600px) {
+            body { padding: 10px; }
+            .container { padding: 18px; }
+            .coord-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h2>Register a Citizen Complaint</h2>
+        <p>Smart Urban Corporation Management</p>
+    </div>
+
+    <form id="complaintForm" onsubmit="return false;">
+
+        <div class="form-row">
+            <label for="citizenName">Citizen Name *</label>
+            <input type="text" id="citizenName"
+                   name="citizenName" required="required"
+                   placeholder="Enter your full name"/>
+        </div>
+
+        <div class="form-row">
+            <label for="phone">Phone Number *</label>
+            <input type="tel" id="phone" name="phone"
+                   maxlength="10" required="required"
+                   placeholder="Enter 10-digit mobile number"/>
+        </div>
+
+        <div class="form-row">
+            <label for="department">Service Department *</label>
+            <select id="department" name="department"
+                    required="required"
+                    onchange="updateIssueTypes()">
+                <option value="">Select Service</option>
+                <option value="water">Water</option>
+                <option value="power">Power</option>
+                <option value="roads">Roads</option>
+            </select>
+        </div>
+
+        <div class="form-row">
+            <label for="issue_type">Issue Type *</label>
+            <select id="issue_type" name="issue_type"
+                    required="required">
+                <option value="">Select Issue Type</option>
+            </select>
+        </div>
+
+        <div class="form-row">
+            <label for="ward">Ward Number *</label>
+            <input type="text" id="ward" name="ward"
+                   required="required"
+                   placeholder="Enter ward number"/>
+        </div>
+
+        <div class="form-row">
+            <label for="priority">Priority *</label>
+            <select id="priority" name="priority"
+                    required="required">
+                <option value="">Select Priority</option>
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+                <option value="critical">Critical</option>
+            </select>
+        </div>
+
+        <div class="form-row">
+            <label for="location">Complaint Location *</label>
+            <input type="text" id="location" name="location"
+                   placeholder="Search area, street, village or PIN code"
+                   autocomplete="off" required="required"/>
+            <div id="locationSuggestions"
+                 role="listbox"
+                 aria-label="Location suggestions"></div>
+        </div>
+
+        <div class="form-row">
+            <label>GPS Location</label>
+
+            <button type="button" id="gpsBtn"
+                    class="submit-btn"
+                    onclick="captureGPS()">
+                Get My Current Location
+            </button>
+
+            <p id="gpsMessage">Location not captured yet.</p>
+
+            <div class="coord-grid">
+                <div>
+                    <label for="latitude">Latitude</label>
+                    <input type="text" id="latitude"
+                           name="latitude" readonly="readonly"/>
+                </div>
+
+                <div>
+                    <label for="longitude">Longitude</label>
+                    <input type="text" id="longitude"
+                           name="longitude" readonly="readonly"/>
+                </div>
+            </div>
+
+            <div id="gpsMapContainer">
+                <h3>Complaint Location Map</h3>
+                <p class="map-help">
+                    Click anywhere on the map or drag the marker
+                    to fine-tune the exact location.
+                </p>
+                <div id="gpsMap"></div>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <label for="description">Complaint Description *</label>
+            <textarea id="description" name="description"
+                      required="required"
+                      placeholder="Describe your complaint"></textarea>
+        </div>
+
+        <div class="form-row">
+            <label for="photo">Upload Complaint Photo</label>
+
+            <div class="photo-box">
+                <input type="file" id="photo" name="photo"
+                       accept="image/*"
+                       onchange="previewComplaintPhoto(this)"/>
+
+                <p id="photoMessage">
+                    Select a screenshot, downloaded image or camera photo.
+                    Maximum size: 5 MB (subject to server attachment limits).
+                </p>
+
+                <img id="photoPreview" src=""
+                     alt="Selected complaint photo"/>
+            </div>
+        </div>
+
+        <div class="buttons">
+            <button type="button" class="submit-btn"
+                    id="uploadBtn"
+                    onclick="submitComplaintForm()">
+                Submit Complaint
+            </button>
+
+            <button type="button" class="clear-btn"
+                    id="clearBtn"
+                    onclick="clearComplaintForm()">
+                Clear Form
+            </button>
+        </div>
+
+        <div id="formMessage"
+             role="status" aria-live="polite"></div>
+
+    </form>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"> </script>
+
+<script type="text/javascript">
+(function() {
+
+    var AJAX_SCRIPT_INCLUDE =
+        "x_snc_smart_urba_0.SUCMCitizenComplaintAjax";
+
+    var MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+
+    var PHOTO_HELP_TEXT =
+        "Select a screenshot, downloaded image or camera photo. Maximum size: 5 MB (subject to server attachment limits).";
+
+    var ISSUE_TYPES = {
+        water: [
+            { value: "water_leakage", label: "Water Leakage" },
+            { value: "water_shortage", label: "Water Shortage" }
+        ],
+        power: [
+            { value: "power_failure", label: "Power Failure" },
+            { value: "transformer_fault", label: "Transformer Fault" }
+        ],
+        roads: [
+            { value: "pothole", label: "Pothole" },
+            { value: "road_damage", label: "Road Damage" },
+            { value: "waterlogging", label: "Waterlogging" }
+        ]
+    };
+
+    var ISSUE_DEPARTMENT_MAP = {
+        water_leakage: "water",
+        water_shortage: "water",
+        power_failure: "power",
+        transformer_fault: "power",
+        pothole: "roads",
+        road_damage: "roads",
+        waterlogging: "roads"
+    };
+
+    var gpsMap = null;
+    var gpsMarker = null;
+
+    var locationSearchTimer = null;
+    var searchRequestCounter = 0;
+    var reverseGeocodeCounter = 0;
+    var isSubmitting = false;
+
+    function getEl(id) {
+        return document.getElementById(id);
+    }
+
+    // LOCATION SUGGESTIONS
+
+    function showSuggestionStatus(message) {
+        var box = getEl("locationSuggestions");
+
+        if (!box) return;
+
+        box.innerHTML = "";
+
+        var statusEl = document.createElement("div");
+        statusEl.className = "suggestion-status";
+        statusEl.textContent = message;
+
+        box.appendChild(statusEl);
+        box.style.display = "block";
+    }
+
+    function hideSuggestions() {
+        var box = getEl("locationSuggestions");
+
+        if (box) {
+            box.style.display = "none";
+            box.innerHTML = "";
+        }
+    }
+
+    function renderSuggestions(places) {
+        var box = getEl("locationSuggestions");
+        var locationInput = getEl("location");
+
+        if (!box || !locationInput) return;
+
+        box.innerHTML = "";
+
+        if (!places || places.length === 0) {
+            showSuggestionStatus("No matching locations found.");
+            return;
+        }
+
+        places.forEach(function(place) {
+
+            var item = document.createElement("div");
+
+            item.className = "suggestion-item";
+            item.setAttribute("role", "option");
+            item.textContent = place.display_name;
+
+            item.addEventListener("click", function() {
+
+                locationInput.value = place.display_name;
+
+                hideSuggestions();
+
+                applyCoordinates(
+                    place.lat,
+                    place.lon,
+                    false
+                );
+
+                window.showGPSMap(place.lat, place.lon);
+            });
+
+            box.appendChild(item);
+        });
+
+        box.style.display = "block";
+    }
+
+    function searchNominatim(query) {
+
+        var requestId = ++searchRequestCounter;
+        var amp = String.fromCharCode(38);
+
+        var url =
+            "https://nominatim.openstreetmap.org/search?format=jsonv2"
+            + amp + "addressdetails=1"
+            + amp + "limit=5"
+            + amp + "q=" + encodeURIComponent(query);
+
+        showSuggestionStatus("Searching locations...");
+
+        if (typeof fetch !== "function") {
+            showSuggestionStatus(
+                "Location lookup is not supported in this browser."
+            );
+            return;
+        }
+
+        fetch(url, {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            }
+        })
+        .then(function(response) {
+
+            if (!response.ok) {
+                throw new Error("HTTP " + response.status);
+            }
+
+            return response.json();
+        })
+        .then(function(data) {
+
+            if (requestId !== searchRequestCounter) return;
+
+            renderSuggestions(
+                Array.isArray(data) ? data : []
+            );
+        })
+        .catch(function(error) {
+
+            if (requestId !== searchRequestCounter) return;
+
+            console.error("Location search failed:", error);
+
+            showSuggestionStatus(
+                "Unable to search locations. You can enter the address manually or pick it on the map."
+            );
+        });
+    }
+
+    // REVERSE GEOCODING
+
+    function reverseGeocode(latitude, longitude) {
+
+        var requestId = ++reverseGeocodeCounter;
+        var amp = String.fromCharCode(38);
+
+               var url =
+            "https://nominatim.openstreetmap.org/reverse?format=jsonv2"
+            + amp + "lat=" + encodeURIComponent(latitude)
+            + amp + "lon=" + encodeURIComponent(longitude);
+
+        if (typeof fetch !== "function") return;
+
+        fetch(url, {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            }
+        })
+        .then(function(response) {
+
+            if (!response.ok) {
+                throw new Error("HTTP " + response.status);
+            }
+
+            return response.json();
+        })
+        .then(function(data) {
+
+            if (requestId !== reverseGeocodeCounter) return;
+
+            var locationInput = getEl("location");
+
+           if (data &amp;&amp; data.display_name &amp;&amp; locationInput) {
+                locationInput.value = data.display_name;
+            }
+        })
+        .catch(function(error) {
+
+            if (requestId !== reverseGeocodeCounter) return;
+
+            console.error("Reverse geocoding failed:", error);
+        });
+    }
+
+    // UPDATE COORDINATES
+
+    function applyCoordinates(latitude, longitude, shouldReverseGeocode) {
+
+        var latNum = Number(latitude);
+        var lonNum = Number(longitude);
+
+        if (!isFinite(latNum) || !isFinite(lonNum) ||
+           latNum &lt; -90 || latNum &gt; 90 ||
+          lonNum &lt; -180 || lonNum &gt; 180) {
+            return;
+        }
+
+        var latFixed = latNum.toFixed(6);
+        var lonFixed = lonNum.toFixed(6);
+
+        var latInput = getEl("latitude");
+        var lonInput = getEl("longitude");
+
+        if (latInput) latInput.value = latFixed;
+        if (lonInput) lonInput.value = lonFixed;
+
+        if (gpsMarker) {
+            gpsMarker.setLatLng([latNum, lonNum]);
+        }
+
+        var message = getEl("gpsMessage");
+
+        if (message) {
+            message.textContent =
+                "Coordinates selected: " +
+                latFixed + ", " + lonFixed;
+        }
+
+        if (shouldReverseGeocode) {
+            reverseGeocode(latNum, lonNum);
+        }
+    }
+
+    // DISPLAY LEAFLET MAP
+
+    window.showGPSMap = function(latitude, longitude) {
+
+        var latNum = Number(latitude);
+        var lonNum = Number(longitude);
+
+        if (!isFinite(latNum) || !isFinite(lonNum)) return;
+
+        var mapContainer = getEl("gpsMapContainer");
+
+        if (mapContainer) {
+            mapContainer.style.display = "block";
+        }
+
+        if (typeof L === "undefined" ||
+            typeof L.map !== "function") {
+
+                        getEl("gpsMessage").textContent =
+                "Map could not load (blocked by network or security policy). GPS coordinates are still saved.";
+            return;
+        }
+
+        if (!gpsMap) {
+
+            gpsMap = L.map("gpsMap").setView(
+                [latNum, lonNum],
+                16
+            );
+
+            L.tileLayer(
+                "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+                {
+                    maxZoom: 19,
+                     attribution: "OpenStreetMap contributors"
+                }
+            ).addTo(gpsMap);
+
+            gpsMarker = L.marker(
+                [latNum, lonNum],
+                { draggable: true }
+            ).addTo(gpsMap);
+
+            // MAP CLICK EVENT
+
+            gpsMap.on("click", function(event) {
+
+               if (event &amp;&amp; event.latlng) {
+
+                    applyCoordinates(
+                        event.latlng.lat,
+                        event.latlng.lng,
+                        true
+                    );
+                }
+            });
+
+            // MARKER DRAG EVENT
+
+            gpsMarker.on("dragend", function(event) {
+
+                if (!event || !event.target) return;
+
+                var position = event.target.getLatLng();
+
+                if (position) {
+
+                    applyCoordinates(
+                        position.lat,
+                        position.lng,
+                        true
+                    );
+                }
+            });
+
+        } else {
+
+            gpsMap.setView([latNum, lonNum], 16);
+
+            if (gpsMarker) {
+                gpsMarker.setLatLng([latNum, lonNum]);
+            }
+        }
+
+        // IMPORTANT: Refresh map after container becomes visible.
+
+        setTimeout(function() {
+
+           if (gpsMap &amp;&amp;
+                typeof gpsMap.invalidateSize === "function") {
+
+                gpsMap.invalidateSize();
+            }
+
+        }, 250);
+    };
+
+    window.updateSelectedLocation = function(latitude, longitude) {
+
+        applyCoordinates(latitude, longitude, true);
+    };
+	    window.openManualMap = function(silent) {
+        var latVal = getEl("latitude").value;
+        var lonVal = getEl("longitude").value;
+        var hasPoint = latVal !== "" &amp;&amp; lonVal !== "";
+
+        window.showGPSMap(hasPoint ? Number(latVal) : 20.5937,
+                          hasPoint ? Number(lonVal) : 78.9629);
+
+        if (!hasPoint &amp;&amp; gpsMap) {
+            gpsMap.setView([20.5937, 78.9629], 5);
+        }
+        if (silent !== true) {
+            getEl("gpsMessage").textContent = "Click on the map to select the complaint location.";
+        }
+    };
+    // CURRENT GPS LOCATION
+
+    window.captureGPS = function() {
+
+        var message = getEl("gpsMessage");
+        var gpsBtn = getEl("gpsBtn");
+
+        if (!message) return;
+
+        if (!navigator.geolocation) {
+
+            message.textContent =
+                "GPS is not supported. You can search or select a location manually.";
+
+            window.showGPSMap(17.385044, 78.486671);
+            return;
+        }
+
+        message.textContent = "Getting your current location...";
+
+        if (gpsBtn) gpsBtn.disabled = true;
+
+        navigator.geolocation.getCurrentPosition(
+
+            function(position) {
+
+                if (gpsBtn) gpsBtn.disabled = false;
+
+                var latitude = position.coords.latitude;
+                var longitude = position.coords.longitude;
+
+                applyCoordinates(latitude, longitude, true);
+
+                window.showGPSMap(latitude, longitude);
+
+                message.textContent =
+                    "Location captured successfully (" +
+                    Number(latitude).toFixed(6) + ", " +
+                    Number(longitude).toFixed(6) + ").";
+            },
+
+            function(error) {
+
+                if (gpsBtn) gpsBtn.disabled = false;
+
+               if (error &amp;&amp; error.code === 1) {
+
+                    message.textContent =
+                        "Location permission denied. Please allow location access or select a location manually.";
+
+                } else if (error &amp;&amp; error.code === 2) {
+
+                    message.textContent =
+                        "Unable to determine your GPS position. Try again or select on the map.";
+
+                } else if (error &amp;&amp; error.code === 3) {
+
+                    message.textContent =
+                        "Location request timed out. Please try again.";
+
+                } else {
+
+                    message.textContent =
+                        "Unable to get your current location.";
+                }
+            },
+
+            {
+                enableHighAccuracy: true,
+                timeout: 15000,
+                maximumAge: 0
+            }
+        );
+    };
+
+    // CONNECTION TEST
+
+    window.testSUCMConnection = function() {
+
+        if (typeof GlideAjax === "undefined") {
+
+            window.showMessage(
+                "GlideAjax is not available on this page.",
+                false
+            );
+
+            return;
+        }
+
+        var ga = new GlideAjax(AJAX_SCRIPT_INCLUDE);
+
+        ga.addParam("sysparm_name", "testConnection");
+
+        ga.getXMLAnswer(function(answer) {
+
+            window.showMessage(
+                "Server Response: " + (answer || "No response"),
+                Boolean(answer)
+            );
+        });
+    };
+
+    // DEPARTMENT AND ISSUE TYPES
+
+    window.updateIssueTypes = function(selectedIssueValue) {
+
+        var deptEl = getEl("department");
+        var issueField = getEl("issue_type");
+
+        if (!deptEl || !issueField) return;
+
+        var department = deptEl.value;
+
+        issueField.innerHTML = "";
+
+        var defaultOption = document.createElement("option");
+
+        defaultOption.value = "";
+        defaultOption.textContent = "Select Issue Type";
+
+        issueField.appendChild(defaultOption);
+
+        var list = ISSUE_TYPES[department] || [];
+
+        list.forEach(function(item) {
+
+            var option = document.createElement("option");
+
+            option.value = item.value;
+            option.textContent = item.label;
+
+            if (selectedIssueValue === item.value) {
+                option.selected = true;
+            }
+
+            issueField.appendChild(option);
+        });
+    };
+
+    // FORM MESSAGES
+
+    window.showMessage = function(message, success) {
+
+        var box = getEl("formMessage");
+
+        if (!box) return;
+
+        box.className = success ? "success" : "failure";
+        box.textContent = message;
+    };
+
+    function hideFormMessage() {
+
+        var box = getEl("formMessage");
+
+        if (!box) return;
+
+        box.className = "";
+        box.textContent = "";
+    }
+
+    // PHOTO PREVIEW
+
+    function resetPhotoPreview() {
+
+        var preview = getEl("photoPreview");
+        var message = getEl("photoMessage");
+
+        if (preview) {
+            preview.style.display = "none";
+            preview.removeAttribute("src");
+        }
+
+        if (message) {
+            message.textContent = PHOTO_HELP_TEXT;
+        }
+    }
+
+    window.previewComplaintPhoto = function(input) {
+
+        if (!input || !input.files || input.files.length === 0) {
+
+            resetPhotoPreview();
+            return;
+        }
+
+        var file = input.files[0];
+
+        var preview = getEl("photoPreview");
+        var message = getEl("photoMessage");
+
+        if (!file.type || file.type.indexOf("image/") !== 0) {
+
+            input.value = "";
+            resetPhotoPreview();
+
+            window.showMessage(
+                "Please select a valid image file.",
+                false
+            );
+
+            return;
+        }
+
+        if (file.size > MAX_PHOTO_BYTES) {
+
+            input.value = "";
+            resetPhotoPreview();
+
+            window.showMessage(
+                "Please select an image smaller than 5 MB.",
+                false
+            );
+
+            return;
+        }
+
+        hideFormMessage();
+
+        if (typeof FileReader !== "function") {
+
+            if (message) {
+                message.textContent = "Selected image: " + file.name;
+            }
+
+            return;
+        }
+
+        var reader = new FileReader();
+
+        reader.onload = function(event) {
+
+           if (preview &amp;&amp; event &amp;&amp;
+    event.target &amp;&amp; event.target.result) {
+
+                preview.src = event.target.result;
+                preview.style.display = "block";
+            }
+
+            if (message) {
+
+                message.textContent =
+                    "Selected image: " + file.name +
+                    " (" + Math.max(
+                        1,
+                        Math.round(file.size / 1024)
+                    ) + " KB)";
+            }
+        };
+
+        reader.onerror = function() {
+
+            input.value = "";
+            resetPhotoPreview();
+
+            window.showMessage(
+                "Unable to read the selected image.",
+                false
+            );
+        };
+
+        reader.readAsDataURL(file);
+    };
+
+    function resetFormFields() {
+
+        var form = getEl("complaintForm");
+
+        if (form) form.reset();
+
+        resetPhotoPreview();
+        hideSuggestions();
+
+        searchRequestCounter++;
+        reverseGeocodeCounter++;
+
+        clearTimeout(locationSearchTimer);
+
+        window.updateIssueTypes();
+
+        var gpsMsg = getEl("gpsMessage");
+
+        if (gpsMsg) {
+            gpsMsg.textContent = "Location not captured yet.";
+        }
+
+        var mapContainer = getEl("gpsMapContainer");
+
+        if (mapContainer) {
+            mapContainer.style.display = "none";
+        }
+    }
+
+    window.clearComplaintForm = function() {
+
+        if (isSubmitting) return;
+
+        resetFormFields();
+        hideFormMessage();
+
+        window.setDepartmentFromURL();
+    };
+
+    function clearAfterSubmission() {
+
+        resetFormFields();
+        window.setDepartmentFromURL();
+    }
+
+    // SUBMIT BUTTON STATE
+
+    function setSubmitState(submitting, label) {
+
+        isSubmitting = submitting;
+
+        var button = getEl("uploadBtn");
+        var clearBtn = getEl("clearBtn");
+
+        if (button) {
+
+            button.disabled = submitting;
+
+            button.textContent =
+                label || (
+                    submitting
+                    ? "Submitting..."
+                    : "Submit Complaint"
+                );
+        }
+
+        if (clearBtn) {
+            clearBtn.disabled = submitting;
+        }
+    }
+
+    // PHOTO UPLOAD THROUGH GLIDE AJAX
+
+    function uploadComplaintPhoto(
+        complaintSysId,
+        file,
+        callback
+    ) {
+
+        if (!file) {
+            callback(true, "No photo attached.");
+            return;
+        }
+
+        if (typeof FileReader !== "function") {
+
+            callback(
+                false,
+                "Browser does not support reading files."
+            );
+
+            return;
+        }
+
+        var reader = new FileReader();
+
+        reader.onload = function(event) {
+
+           var dataUrl =
+    event &amp;&amp; event.target
+    ? event.target.result
+    : "";
+            var parts =
+                typeof dataUrl === "string"
+                ? dataUrl.split(",")
+                : [];
+
+            var base64Data =
+                parts.length > 1 ? parts[1] : "";
+
+            if (!base64Data) {
+
+                callback(false, "Unable to encode image data.");
+                return;
+            }
+
+            if (typeof GlideAjax === "undefined") {
+
+                callback(false, "GlideAjax is unavailable.");
+                return;
+            }
+
+            var ga = new GlideAjax(AJAX_SCRIPT_INCLUDE);
+
+            ga.addParam(
+                "sysparm_name",
+                "attachComplaintPhoto"
+            );
+
+            ga.addParam(
+                "sysparm_complaint_id",
+                complaintSysId
+            );
+
+            ga.addParam(
+                "sysparm_file_name",
+                file.name
+            );
+
+            ga.addParam(
+                "sysparm_content_type",
+                file.type || "image/png"
+            );
+
+            ga.addParam(
+                "sysparm_file_data",
+                base64Data
+            );
+
+            ga.getXMLAnswer(function(answer) {
+
+                if (!answer) {
+
+                    callback(
+                        false,
+                        "No response received from photo upload service."
+                    );
+
+                    return;
+                }
+
+                try {
+
+                    var result = JSON.parse(answer);
+
+                   if (result &amp;&amp; result.success === true) {
+
+                        callback(
+                            true,
+                            "Photo uploaded successfully."
+                        );
+
+                    } else {
+
+                        callback(
+                            false,
+                           result &amp;&amp; result.message
+    ? result.message
+                            : "Photo upload failed on the server."
+                        );
+                    }
+
+                } catch (error) {
+
+                    console.error(
+                        "Photo upload response error:",
+                        error
+                    );
+
+                    callback(
+                        false,
+                        "Unable to parse photo upload response."
+                    );
+                }
+            });
+        };
+
+        reader.onerror = function() {
+
+            callback(
+                false,
+                "Unable to read selected image."
+            );
+        };
+
+        reader.readAsDataURL(file);
+    }
+
+    // MAIN COMPLAINT SUBMISSION
+
+    window.submitComplaintForm = function() {
+
+        if (isSubmitting) return;
+
+        var citizenName = getEl("citizenName").value.trim();
+        var phone = getEl("phone").value.trim();
+        var service = getEl("department").value;
+        var issueType = getEl("issue_type").value;
+        var priority = getEl("priority").value;
+        var ward = getEl("ward").value.trim();
+        var location = getEl("location").value.trim();
+        var description = getEl("description").value.trim();
+
+        var latValue = getEl("latitude").value.trim();
+        var lonValue = getEl("longitude").value.trim();
+
+        var photoInput = getEl("photo");
+
+        var photoFile =
+           photoInput &amp;&amp;
+           photoInput.files &amp;&amp;
+photoInput.files.length &gt; 0
+    ? photoInput.files[0]
+    : null;
+
+        if (
+            !citizenName ||
+            !phone ||
+            !service ||
+            !issueType ||
+            !priority ||
+            !ward ||
+            !location ||
+            !description
+        ) {
+
+            window.showMessage(
+                "Please fill in all required fields.",
+                false
+            );
+
+            return;
+        }
+
+        if (!/^[0-9]{10}$/.test(phone)) {
+
+            window.showMessage(
+                "Enter a valid 10-digit mobile number.",
+                false
+            );
+
+            return;
+        }
+
+        if (
+            !ISSUE_TYPES[service] ||
+            ISSUE_DEPARTMENT_MAP[issueType] !== service
+        ) {
+
+            window.showMessage(
+                "Select a valid issue type for the chosen department.",
+                false
+            );
+
+            return;
+        }
+
+       if ((latValue &amp;&amp; !lonValue) || (!latValue &amp;&amp; lonValue)) {
+
+            window.showMessage(
+                "Invalid GPS coordinates. Please capture the location again.",
+                false
+            );
+
+            return;
+        }
+
+        if (photoFile) {
+
+            if (
+                !photoFile.type ||
+                photoFile.type.indexOf("image/") !== 0
+            ) {
+
+                window.showMessage(
+                    "Please select a valid image file.",
+                    false
+                );
+
+                return;
+            }
+
+            if (photoFile.size > MAX_PHOTO_BYTES) {
+
+                window.showMessage(
+                    "Image must be smaller than 5 MB.",
+                    false
+                );
+
+                return;
+            }
+        }
+
+        if (typeof GlideAjax === "undefined") {
+
+            window.showMessage(
+                "GlideAjax is not available in this context.",
+                false
+            );
+
+            return;
+        }
+
+        setSubmitState(true, "Submitting...");
+
+        window.showMessage(
+            "Submitting complaint. Please wait...",
+            false
+        );
+
+        var gpsCaptured =
+    latValue !== "" &amp;&amp; lonValue !== ""
+    ? "true"
+    : "false";
+
+        try {
+
+            var ga = new GlideAjax(AJAX_SCRIPT_INCLUDE);
+
+            ga.addParam("sysparm_name", "submitComplaint");
+
+            ga.addParam("sysparm_citizen_name", citizenName);
+            ga.addParam("sysparm_phone", phone);
+            ga.addParam("sysparm_service", service);
+            ga.addParam("sysparm_issue_type", issueType);
+            ga.addParam("sysparm_priority", priority);
+            ga.addParam("sysparm_ward", ward);
+            ga.addParam("sysparm_location", location);
+            ga.addParam("sysparm_description", description);
+            ga.addParam("sysparm_latitude", latValue);
+            ga.addParam("sysparm_longitude", lonValue);
+            ga.addParam("sysparm_gps_captured", gpsCaptured);
+
+            ga.getXMLAnswer(function(answer) {
+
+                if (!answer) {
+
+                    setSubmitState(false);
+
+                    window.showMessage(
+                        "No response received from ServiceNow.",
+                        false
+                    );
+
+                    return;
+                }
+
+                try {
+
+                    var result = JSON.parse(answer);
+
+                  if (result &amp;&amp; result.success === true) {
+
+                        var complaintNumber =
+                            result.complaint_number || "";
+
+                        var complaintSysId =
+                            result.complaint_sys_id || "";
+							                        var etaText = result.eta_text
+                            ? " Estimated resolution: " + result.eta_text + "."
+                            : "";
+
+                        if (!photoFile) {
+
+                            setSubmitState(false);
+
+                            window.showMessage(
+                                "Complaint registered successfully! Complaint Number: " +
+                                complaintNumber,
+                                true
+                            );
+
+                            clearAfterSubmission();
+
+                            return;
+                        }
+
+                        if (!complaintSysId) {
+
+                            setSubmitState(false);
+
+                            window.showMessage(
+                                "Complaint registered (" +
+                                complaintNumber +
+                                "), but no complaint ID was returned to attach the photo.",
+                                false
+                            );
+
+                            return;
+                        }
+
+                        setSubmitState(true, "Uploading Photo...");
+
+                        window.showMessage(
+                            "Complaint registered (" +
+                            complaintNumber +
+                            "). Uploading photo...",
+                            false
+                        );
+
+                        uploadComplaintPhoto(
+                            complaintSysId,
+                            photoFile,
+                            function(uploaded, photoMessage) {
+
+                                setSubmitState(false);
+
+                                if (uploaded) {
+
+                                    window.showMessage(
+                                        "Complaint registered successfully! Complaint Number: " +
+                                        complaintNumber +
+                                        ". Photo uploaded successfully.",
+                                        true
+                                    );
+
+                                    clearAfterSubmission();
+
+                                } else {
+
+                                    window.showMessage(
+                                        "Complaint registered successfully! Complaint Number: " +
+                                        complaintNumber +
+                                        ". However, the photo was not attached: " +
+                                        photoMessage,
+                                        false
+                                    );
+                                }
+                            }
+                        );
+
+                    } else {
+
+                        setSubmitState(false);
+
+                        window.showMessage(
+                           result &amp;&amp; result.message
+    ? result.message
+    : "Complaint registration failed.",
+    false
+);
+                    }
+
+                } catch (error) {
+
+                    console.error(
+                        "Complaint submission response error:",
+                        error,
+                        answer
+                    );
+
+                    setSubmitState(false);
+
+                    window.showMessage(
+                        "Unable to read server response.",
+                        false
+                    );
+                }
+            });
+
+        } catch (error) {
+
+            console.error(
+                "Complaint submission error:",
+                error
+            );
+
+            setSubmitState(false);
+
+            window.showMessage(
+                "Client error: " + error.message,
+                false
+            );
+        }
+    };
+
+    // DEPARTMENT FROM URL
+
+    window.setDepartmentFromURL = function() {
+
+        var deptField = getEl("department");
+
+        if (!deptField) return;
+
+        var rawDept = "";
+
+        if (typeof URLSearchParams === "function") {
+
+            var params = new URLSearchParams(
+                window.location.search || ""
+            );
+
+            rawDept = params.get("department") || "";
+        }
+
+        var normalized = rawDept.toLowerCase().trim();
+
+        if (ISSUE_TYPES[normalized]) {
+
+            deptField.value = normalized;
+
+            window.updateIssueTypes();
+        }
+    };
+
+    // EVENT BINDING
+
+    function bindEventsOnce() {
+
+        var locationInput = getEl("location");
+
+        if (
+           locationInput &amp;&amp;
+            locationInput.dataset.sucmBound !== "true"
+        ) {
+
+            locationInput.dataset.sucmBound = "true";
+
+            locationInput.addEventListener("input", function() {
+
+                var query = this.value.trim();
+
+                clearTimeout(locationSearchTimer);
+
+               if (query.length &lt; 3) {
+
+                    searchRequestCounter++;
+
+                    hideSuggestions();
+
+                    return;
+                }
+
+                // Debounce location search.
+
+                locationSearchTimer = setTimeout(function() {
+
+                    searchNominatim(query);
+
+                }, 1000);
+            });
+        }
+
+        if (
+           document.body &amp;&amp;
+            document.body.dataset.sucmDocBound !== "true"
+        ) {
+
+            document.body.dataset.sucmDocBound = "true";
+
+            document.addEventListener("click", function(event) {
+
+                var box = getEl("locationSuggestions");
+                var input = getEl("location");
+
+                if (!box || box.style.display === "none") {
+                    return;
+                }
+
+                var target = event.target;
+
+                if (
+                   target !== input &amp;&amp;
+!box.contains(target)
+                ) {
+
+                    hideSuggestions();
+                }
+            });
+        }
+    }
+
+    // PAGE INITIALIZATION
+
+    function initSUCMPage() {
+
+        bindEventsOnce();
+
+        window.updateIssueTypes();
+
+        window.setDepartmentFromURL();
+    }
+
+    if (document.readyState === "loading") {
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            initSUCMPage
+        );
+
+    } else {
+
+        initSUCMPage();
+    }
+
+})();
+</script>
+
+</body>
+</html>
+</j:jelly>
+]]></html>
+        <name>register_a_citizen_complaint</name>
+        <processing_script><![CDATA[
+(function() {
+
+    var action = request.getParameter("sysparm_action");
+
+    if (action != "submit") {
+        return;
+    }
+
+    var citizenName = request.getParameter("citizen_name");
+    var phone = request.getParameter("phone");
+    var departmentName = request.getParameter("department_name");
+    var issueType = request.getParameter("issue_type");
+    var ward = request.getParameter("ward_number");
+    var priority = request.getParameter("priority");
+    var location = request.getParameter("location");
+    var description = request.getParameter("description");
+
+    // NEW GPS PARAMETERS
+    var latitude = request.getParameter("latitude");
+    var longitude = request.getParameter("longitude");
+    var gpsCaptured = request.getParameter("gps_captured");
+
+    var tableName = "x_snc_smart_urba_0_complaint";
+    var citizenTable = "x_snc_smart_urba_0_citizen";
+    var departmentTable = "x_snc_smart_urba_0_department";
+
+    try {
+
+        // Validate required information
+        if (!citizenName || !phone || !departmentName ||
+            !issueType || !ward || !priority ||
+            !location || !description) {
+
+            throw "Please fill in all required fields.";
+        }
+
+        // ----------------------------------
+        // GPS VALIDATION
+        // ----------------------------------
+
+        var validGPS = false;
+
+        if (gpsCaptured == "true") {
+
+            if (!latitude || !longitude) {
+                throw "GPS coordinates are missing.";
+            }
+
+            var lat = parseFloat(latitude);
+            var lon = parseFloat(longitude);
+
+            if (
+                isNaN(lat) ||
+                isNaN(lon) ||
+                lat < -90 ||
+                lat > 90 ||
+                lon < -180 ||
+                lon > 180
+            ) {
+                throw "Invalid GPS coordinates.";
+            }
+
+            validGPS = true;
+        }
+
+        // Find or create Citizen
+        var citizen = new GlideRecord(citizenTable);
+        citizen.addQuery("phone", phone);
+        citizen.query();
+
+        var citizenSysId = "";
+
+        if (citizen.next()) {
+
+            citizen.setValue("citizen_name", citizenName);
+            citizen.update();
+
+            citizenSysId = citizen.getUniqueValue();
+
+        } else {
+
+            citizen.initialize();
+
+            citizen.setValue("citizen_name", citizenName);
+            citizen.setValue("phone", phone);
+
+            citizenSysId = citizen.insert();
+
+            if (!citizenSysId) {
+                throw "Could not create Citizen record.";
+            }
+        }
+
+        // Find Department using its displayed name
+        var department = new GlideRecord(departmentTable);
+        department.query();
+
+        var departmentSysId = "";
+
+        while (department.next()) {
+
+            if (department.getDisplayValue("department_name") ==
+                departmentName) {
+
+                departmentSysId = department.getUniqueValue();
+                break;
+            }
+        }
+
+        if (!departmentSysId) {
+            throw "Department record not found. Check your Department table.";
+        }
+
+        // Find actual stored value for a Choice field
+        function findChoiceValue(table, field, label) {
+
+            var choice = new GlideRecord("sys_choice");
+
+            choice.addQuery("name", table);
+            choice.addQuery("element", field);
+            choice.addQuery("label", label);
+            choice.addQuery("inactive", false);
+
+            choice.query();
+
+            if (choice.next()) {
+                return choice.getValue("value");
+            }
+
+            return "";
+        }
+
+        var issueValue = findChoiceValue(
+            tableName,
+            "issue_type",
+            issueType
+        );
+
+        var priorityValue = findChoiceValue(
+            tableName,
+            "priority",
+            priority
+        );
+
+        if (!issueValue) {
+            throw "Issue Type choice value not found: " + issueType;
+        }
+
+        if (!priorityValue) {
+            throw "Priority choice value not found: " + priority;
+        }
+
+        // ----------------------------------
+        // INSERT COMPLAINT
+        // ----------------------------------
+
+        var complaint = new GlideRecord(tableName);
+        complaint.initialize();
+
+        complaint.setValue("citizen", citizenSysId);
+        complaint.setValue("department", departmentSysId);
+        complaint.setValue("issue_type", issueValue);
+        complaint.setValue("priority", priorityValue);
+        complaint.setValue("ward_number", ward);
+        complaint.setValue("location", location);
+        complaint.setValue("description", description);
+        complaint.setValue("reported_date", gs.nowDateTime());
+
+        // Generate Complaint Number
+        var complaintNumber =
+            "CMP" + gs.generateGUID().substring(0, 10).toUpperCase();
+
+        complaint.setValue("complaint_number", complaintNumber);
+
+        // ----------------------------------
+        // SAVE GPS COORDINATES
+        // ----------------------------------
+
+        if (validGPS) {
+
+            complaint.setValue("latitude", lat);
+            complaint.setValue("longitude", lon);
+            complaint.setValue("gps_captured", true);
+
+        } else {
+
+            complaint.setValue("gps_captured", false);
+
+        }
+
+        var complaintId = complaint.insert();
+
+        if (!complaintId) {
+            throw "Complaint record could not be inserted.";
+        }
+
+        response.sendRedirect(
+            request.getRequestURI() + "?sysparm_saved=1"
+        );
+
+    } catch (e) {
+
+        gs.error("SUCM Complaint Registration Error: " + e);
+
+        response.sendRedirect(
+            request.getRequestURI() +
+            "?sysparm_error=" + encodeURIComponent(String(e))
+        );
+    }
+
+})();
+]]></processing_script>
+        <sys_class_name>sys_ui_page</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-28 13:30:18</sys_created_on>
+        <sys_id>262e5f4288b453107f4445ac88bf242e</sys_id>
+        <sys_mod_count>99</sys_mod_count>
+        <sys_name>register_a_citizen_complaint</sys_name>
+        <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_update_name>sys_ui_page_262e5f4288b453107f4445ac88bf242e</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-03 04:47:53</sys_updated_on>
+    </sys_ui_page>
+</record_update>

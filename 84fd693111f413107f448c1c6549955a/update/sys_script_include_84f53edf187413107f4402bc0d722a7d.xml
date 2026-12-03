@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>package_private</access>
+        <active>true</active>
+        <api_name>x_snc_smart_urba_0.SUCMComplaintMapAjax</api_name>
+        <caller_access/>
+        <client_callable>true</client_callable>
+        <description/>
+        <mobile_callable>false</mobile_callable>
+        <name>SUCMComplaintMapAjax</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[
+var SUCMComplaintMapAjax = Class.create();
+
+SUCMComplaintMapAjax.prototype = Object.extendsObject(
+    global.AbstractAjaxProcessor,
+    {
+
+        getComplaintLocations: function() {
+
+            var results = [];
+
+            var gr = new GlideRecord(
+                'x_snc_smart_urba_0_complaint'
+            );
+
+            gr.addNotNullQuery('latitude');
+            gr.addNotNullQuery('longitude');
+            gr.query();
+
+            while (gr.next()) {
+
+                var lat = parseFloat(
+                    gr.getValue('latitude')
+                );
+
+                var lng = parseFloat(
+                    gr.getValue('longitude')
+                );
+
+                if (isNaN(lat) || isNaN(lng)) {
+                    continue;
+                }
+
+                if (lat < -90 || lat > 90 ||
+                    lng < -180 || lng > 180) {
+                    continue;
+                }
+
+                results.push({
+
+                    sys_id: gr.getUniqueValue(),
+
+                    number: gr.getValue('number') ||
+                            gr.getValue('complaint_number'),
+
+                    issue_type: gr.getDisplayValue('issue_type'),
+
+                    department: gr.getDisplayValue('department'),
+
+                    ward: gr.getDisplayValue('ward'),
+
+                    status: gr.getDisplayValue('state') ||
+                            gr.getDisplayValue('status'),
+
+                    location: gr.getValue('location'),
+
+                    latitude: lat,
+
+                    longitude: lng
+
+                });
+            }
+
+            return JSON.stringify({
+                success: true,
+                complaints: results
+            });
+        },
+
+        type: 'SUCMComplaintMapAjax'
+    }
+);
+]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-02 07:46:39</sys_created_on>
+        <sys_id>84f53edf187413107f4402bc0d722a7d</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>SUCMComplaintMapAjax</sys_name>
+        <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
+        <sys_policy>read</sys_policy>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_update_name>sys_script_include_84f53edf187413107f4402bc0d722a7d</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-02 07:46:39</sys_updated_on>
+    </sys_script_include>
+</record_update>

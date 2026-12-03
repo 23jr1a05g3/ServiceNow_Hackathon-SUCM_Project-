@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sys_script">
+    <sys_script action="INSERT_OR_UPDATE">
+        <abort_action>false</abort_action>
+        <access>package_private</access>
+        <action_delete>false</action_delete>
+        <action_insert>true</action_insert>
+        <action_query>false</action_query>
+        <action_update>true</action_update>
+        <active>true</active>
+        <add_message>false</add_message>
+        <advanced>true</advanced>
+        <change_fields>false</change_fields>
+        <client_callable>false</client_callable>
+        <collection>x_snc_smart_urba_0_predictive_failure_detection</collection>
+        <condition/>
+        <description/>
+        <execute_function>false</execute_function>
+        <filter_condition/>
+        <is_rest>false</is_rest>
+        <message/>
+        <name>SUCM Predictive Failure Detection</name>
+        <order>100</order>
+        <priority>100</priority>
+        <rest_method/>
+        <rest_method_text/>
+        <rest_service/>
+        <rest_service_text/>
+        <rest_variables/>
+        <role_conditions/>
+        <script><![CDATA[
+(function executeRule(current, previous) {
+
+    gs.info('SUCM: Predictive Failure Rule Started');
+
+    var reading = parseFloat(current.getValue('current_reading'));
+    var threshold = parseFloat(current.getValue('threshold'));
+    var sensorType = current.getDisplayValue('sensor_type');
+
+    if (isNaN(reading) || isNaN(threshold) || threshold <= 0) {
+        gs.info('SUCM: Invalid reading or threshold');
+        return;
+    }
+
+    var isLowReading = (
+        sensorType == 'Water Pressure' ||
+        sensorType == 'Power Voltage'
+    );
+
+    var probability = 0;
+    var risk = 'low';
+    var reason = 'Reading is within the safe range.';
+    var action = 'Continue normal monitoring.';
+    var abnormal = false;
+    var difference = 0;
+
+    if (isLowReading && reading < threshold) {
+
+        abnormal = true;
+        difference = ((threshold - reading) / threshold) * 100;
+
+        reason = 'Reading is below configured threshold.';
+        action = 'Inspect the asset and check sensor condition.';
+
+    } else if (!isLowReading && reading > threshold) {
+
+        abnormal = true;
+        difference = ((reading - threshold) / threshold) * 100;
+
+        reason = 'Reading is above configured threshold.';
+        action = 'Inspect the asset and take corrective action.';
+    }
+
+    if (abnormal) {
+        probability = Math.min(100, difference + 50);
+        risk = probability >= 80 ? 'high' : 'medium';
+    }
+
+    current.setValue('failure_probability', probability);
+    current.setValue('risk_level', risk);
+    current.setValue('failure_reason', reason);
+    current.setValue('recommended_action', action);
+    current.setValue('confidence_score', 90);
+
+    current.setValue(
+        'analysis_result',
+        'Automated sensor threshold analysis completed.'
+    );
+
+    // Set Prediction Date
+    var now = new GlideDateTime();
+    current.setValue('prediction_date', now.getValue());
+
+    // Calculate Predicted Failure Date
+    var predictedDate = new GlideDateTime();
+
+    var daysToFailure = 30;
+
+    if (abnormal) {
+        daysToFailure = probability >= 80 ? 1 : 7;
+    }
+
+    predictedDate.addDaysLocalTime(daysToFailure);
+
+    current.setValue(
+        'predicted_failure_date',
+        predictedDate.getLocalDate().getValue()
+    );
+
+    // Set Prediction Status
+    if (probability >= 80) {
+        current.setValue('prediction_status', 'failure_detected');
+    } else {
+        current.setValue('prediction_status', 'predicted');
+    }
+
+    gs.info('SUCM: Predicted Failure Date = ' +
+        predictedDate.getLocalDate().getValue());
+
+    gs.info('SUCM: Predictive Failure Rule Completed');
+
+})(current, previous);
+]]></script>
+        <sys_class_name>sys_script</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-02 11:03:50</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>edb0231b18bc13107f4402bc0d722a90</sys_id>
+        <sys_mod_count>4</sys_mod_count>
+        <sys_name>SUCM Predictive Failure Detection</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="Smart Urban Corporation Management" source="x_snc_smart_urba_0">84fd693111f413107f448c1c6549955a</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Smart Urban Corporation Management">84fd693111f413107f448c1c6549955a</sys_scope>
+        <sys_update_name>sys_script_edb0231b18bc13107f4402bc0d722a90</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-02 12:34:57</sys_updated_on>
+        <template/>
+        <when>before</when>
+    </sys_script>
+    <sys_translated_text action="delete_multiple" query="documentkey=edb0231b18bc13107f4402bc0d722a90"/>
+</record_update>
